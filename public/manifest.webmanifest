@@ -1,0 +1,9 @@
+{
+  "name": "Raider Hoops",
+  "short_name": "Raider Hoops",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0a0a0b",
+  "theme_color": "#0a0a0b",
+  "icons": [{ "src": "raider-logo.png", "sizes": "500x500", "type": "image/png" }]
+}
