@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Plus, UserPlus, Users } from 'lucide-react';
-import { useData, update, uid } from '../store';
+import { useData, update, uid, stampTeam } from '../store';
 import { season, f1, fmtPct } from '../stats';
 import { PageHead, Modal, Field, go, Empty, toast, Seg } from '../ui';
 import type { Player } from '../types';
@@ -62,7 +62,7 @@ export default function Roster() {
 }
 
 export function newPlayer(): Player {
-  return { id: uid(), number: '', first: '', last: '', pos: 'G', grade: '9', height: '', notes: '', goals: [], active: true };
+  return { ...stampTeam(), id: uid(), number: '', first: '', last: '', pos: 'G', grade: '9', height: '', notes: '', goals: [], active: true };
 }
 
 export function PlayerModal({ player, onClose }: { player: Player; onClose: () => void }) {

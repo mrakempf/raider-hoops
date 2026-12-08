@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { AppData } from './types';
+import type { AppData, TeamKey } from './types';
 import { buildDemoData, emptyData } from './seed';
 
 export const LOCAL_KEY = 'raider-hoops:v1';
@@ -98,6 +98,33 @@ export function resetToEmpty() {
   replaceData(emptyData(state.settings));
 }
 
+// ---------- Varsity / JV ----------
+// Pages read a view of the data holding only the selected team's players and games;
+// update() recipes still get the full data, so new records must be stamped with stampTeam().
+let team: TeamKey = (sessionStorage.getItem('rh-team') as TeamKey) || 'varsity';
+export const teamOf = (x: { team?: TeamKey }) => x.team || 'varsity';
+export function getTeam() {
+  return team;
+}
+export function setTeam(t: TeamKey) {
+  if (t === team) return;
+  team = t;
+  sessionStorage.setItem('rh-team', t);
+  listeners.forEach((l) => l());
+}
+/** Team field for a new player or game: omitted for varsity. */
+export const stampTeam = () => (team === 'jv' ? { team: 'jv' as const } : {});
+let cache: { s: AppData; t: TeamKey; v: AppData } | null = null;
+function view() {
+  if (cache && cache.s === state && cache.t === team) return cache.v;
+  const v = { ...state, players: state.players.filter((p) => teamOf(p) === team), games: state.games.filter((g) => teamOf(g) === team) };
+  cache = { s: state, t: team, v };
+  return v;
+}
+export function useTeam(): TeamKey {
+  return useSyncExternalStore(subscribe, () => team);
+}
+
 function subscribe(l: () => void) {
   listeners.add(l);
   return () => listeners.delete(l);
@@ -106,7 +133,7 @@ function subscribe(l: () => void) {
 export function useData(): AppData;
 export function useData<T>(sel: (d: AppData) => T): T;
 export function useData<T>(sel?: (d: AppData) => T) {
-  return useSyncExternalStore(subscribe, () => (sel ? sel(state) : state));
+  return useSyncExternalStore(subscribe, () => (sel ? sel(view()) : view()));
 }
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);

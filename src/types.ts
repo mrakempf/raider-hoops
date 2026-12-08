@@ -1,7 +1,10 @@
 export type ID = string;
 
+export type TeamKey = 'varsity' | 'jv';
+
 export interface Player {
   id: ID;
+  team?: TeamKey; // missing = varsity
   number: string;
   first: string;
   last: string;
@@ -49,6 +52,7 @@ export type GameStatus = 'scheduled' | 'live' | 'final';
 
 export interface Game {
   id: ID;
+  team?: TeamKey; // missing = varsity
   date: string; // ISO date
   time: string; // 7:30 PM
   opponent: string;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Plus, CalendarDays, Radio, FileText, Pencil, Binoculars } from 'lucide-react';
-import { useData, update, uid } from '../store';
+import { useData, update, uid, stampTeam } from '../store';
 import { season, summarize } from '../stats';
 import { PageHead, Modal, Field, go, fmtDate, todayISO, toast, Seg } from '../ui';
 import type { Game } from '../types';
@@ -107,7 +107,7 @@ export default function Schedule() {
 
 export function newGame(clock: number): Game {
   return {
-    id: uid(), date: todayISO(), time: '7:30 PM', opponent: '', site: 'home', kind: 'conference', status: 'scheduled',
+    ...stampTeam(), id: uid(), date: todayISO(), time: '7:30 PM', opponent: '', site: 'home', kind: 'conference', status: 'scheduled',
     starters: [], events: [], period: 1, clock, clockRunning: false, notes: '',
   };
 }

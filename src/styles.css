@@ -555,6 +555,7 @@ table.t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-
   .nav-item { justify-content: center; padding: 11px; }
   .nav-item .live-dot { position: absolute; top: 6px; right: 10px; }
   .page { padding: 22px 22px 50px; }
+  .main .team-bar { padding: 16px 22px 0; }
   .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-logo { width: 150px; opacity: 0.35; }
 }
@@ -572,6 +573,7 @@ table.t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-
   .tabbar button.active { color: var(--gold); }
   .main { padding-bottom: 80px; }
   .page { padding: 18px 14px 40px; }
+  .main .team-bar { padding: 12px 14px 0; }
   .g2, .g3, .g4 { grid-template-columns: 1fr; }
   .hero { padding: 24px; }
   .oncourt { grid-template-columns: repeat(5, 1fr); gap: 6px; }
@@ -763,3 +765,11 @@ table.t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-
 .select.sm { height: 32px; padding: 0 28px 0 10px; font-size: 13px; }
 .role-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 18px; margin-top: 14px; font-size: 12px; }
 .role-key b { color: var(--gold); font-weight: 700; }
+
+/* ---------- Varsity / JV switch ---------- */
+.team-bar { display: flex; align-items: center; gap: 12px; max-width: 1480px; margin: 0 auto; padding: 20px 36px 0; }
+.team-bar + div .page { padding-top: 16px; }
+.team-seg { display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid var(--hair-2); background: rgba(255, 255, 255, 0.02); }
+.team-seg button { border: 0; background: transparent; color: var(--text-2); font: 700 12px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s; }
+.team-seg button.on { background: linear-gradient(180deg, #d8c873, #a8963f); color: #111; box-shadow: 0 4px 14px rgba(197, 179, 88, 0.25); }
+.team-note { font-family: var(--display); font-size: 14px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
