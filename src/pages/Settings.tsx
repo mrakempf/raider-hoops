@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Download, Upload, RotateCcw, Sparkles, Shield, Trophy, Database } from 'lucide-react';
+import { Download, Upload, RotateCcw, Eraser, Sparkles, Shield, Trophy, Database } from 'lucide-react';
 import { useData, update, replaceData, resetToDemo, resetToEmpty } from '../store';
 import { PageHead, Card, Field, toast, Logo } from '../ui';
 import type { AppData, Settings } from '../types';
@@ -95,6 +95,7 @@ export default function SettingsPage() {
           <button className="btn" onClick={() => fileIn.current?.click()}><Upload /> Restore from backup</button>
           <input ref={fileIn} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importData(e.target.files[0])} />
           <span className="grow" />
+          <button className="btn danger" onClick={() => { if (confirm(`Clear the roster (${data.players.length} players) and the schedule (${data.games.length} games, with their stats)? Practices, scouting reports, drills and plays stay. This cannot be undone.`)) { update((d) => { d.players = []; d.games = []; for (const f of d.films) { delete f.gameId; for (const t of f.tags) t.playerIds = []; } }); toast('Roster and schedule cleared'); } }}><Eraser /> Clear roster & schedule</button>
           <button className="btn ghost" onClick={() => { if (confirm('Load the demo season? This replaces everything currently in the app.')) { resetToDemo(); toast('Demo season loaded'); } }}><RotateCcw /> Load demo season</button>
         </div>
         <div className="faint" style={{ fontSize: 12, marginTop: 12 }}>Film video files stay on the device where you loaded them and aren't part of the backup. Tags and notes are.</div>

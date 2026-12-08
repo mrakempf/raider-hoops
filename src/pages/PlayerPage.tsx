@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Pencil, Target, Plus, X, NotebookPen, Clapperboard, Crosshair, ListOrdered } from 'lucide-react';
+import { ArrowLeft, Pencil, Trash2, Target, Plus, X, NotebookPen, Clapperboard, Crosshair, ListOrdered } from 'lucide-react';
 import { useData, update } from '../store';
 import { season, summarize, f1, fmtPct, fmtMin } from '../stats';
 import { PageHead, Card, go, fmtDate, Seg, CountUp, Empty } from '../ui';
@@ -49,6 +49,7 @@ export default function PlayerPage({ id }: { id: string }) {
           <div className="display gold-text" style={{ fontSize: 'clamp(54px, 7vw, 96px)' }}>{p.last}</div>
           <div className="row" style={{ marginTop: 16 }}>
             <button className="btn outline sm" onClick={() => setEdit(true)}><Pencil /> Edit profile</button>
+            <button className="btn danger sm" onClick={() => { if (confirm(`Remove ${p.first} ${p.last} from the roster? Their past stats stay in old box scores.`)) { update((d) => { d.players = d.players.filter((x) => x.id !== p.id); }); go('roster'); } }}><Trash2 /> Remove</button>
             <span className="faint" style={{ fontSize: 12 }}>{gp} games · season high {best} pts</span>
           </div>
         </div>
