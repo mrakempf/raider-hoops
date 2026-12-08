@@ -5,6 +5,7 @@ A coach's command center for Decatur Raiders basketball: practice planning, play
 ## Running
 - `npm run dev` → http://localhost:5180 (Vite, React 18, TypeScript). `npm run build` type-checks and builds to `dist/`.
 - No server or account. All data lives in the browser's localStorage (`raider-hoops:v1`). Film video files and rule-book PDFs go in IndexedDB (`raider-hoops-film`, store `videos`), keyed by `FilmSession.videoKey` / `RuleDoc.key`; each PDF's extracted page text is cached at `<key>:text`.
+- Hosted at https://mrakempf.github.io/raider-hoops/ from the public repo mrakempf/raider-hoops. Every push to `main` builds and deploys via `.github/workflows/deploy.yml`. Vite `base: './'`, so reference public files as `import.meta.env.BASE_URL + 'file'`, never `/file`.
 - Settings → Download backup / Restore moves data between devices (video files and rule-book PDFs are not in the backup; re-add them on the new device).
 
 ## Brand
