@@ -32,7 +32,7 @@ function FilmList() {
   return (
     <div className="page">
       <PageHead eyebrow="Review" title={<>Film <span className="gold-text">Room</span></>}>
-        <button className="btn gold" onClick={() => setCreating(true)}><Plus /> New film session</button>
+        <button className="btn edit-only gold" onClick={() => setCreating(true)}><Plus /> New film session</button>
       </PageHead>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))' }}>
         {films.map((f, i) => {
@@ -292,8 +292,8 @@ function FilmRoom({ f }: { f: FilmSession }) {
         </div>
         <div className="row">
           {f.gameId && <button className="btn sm ghost" onClick={() => go(`game/${f.gameId}/report`)}>Box score</button>}
-          <button className="btn sm" onClick={() => fileIn.current?.click()}><Upload /> {src ? 'Replace film' : 'Load film'}</button>
-          <button className="btn sm danger" onClick={() => { if (confirm('Delete this film session and its tags? The video saved on this device is removed too.')) { if (f.videoKey) deleteVideo(f.videoKey); update((d) => { d.films = d.films.filter((x) => x.id !== f.id); }); go('film'); } }}><Trash2 /></button>
+          <button className="btn edit-only sm" onClick={() => fileIn.current?.click()}><Upload /> {src ? 'Replace film' : 'Load film'}</button>
+          <button className="btn edit-only sm danger" onClick={() => { if (confirm('Delete this film session and its tags? The video saved on this device is removed too.')) { if (f.videoKey) deleteVideo(f.videoKey); update((d) => { d.films = d.films.filter((x) => x.id !== f.id); }); go('film'); } }}><Trash2 /></button>
         </div>
         <input ref={fileIn} type="file" accept="video/*" hidden onChange={(e) => e.target.files?.[0] && load(e.target.files[0])} />
       </div>

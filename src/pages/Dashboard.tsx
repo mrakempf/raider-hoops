@@ -1,5 +1,6 @@
 import { ArrowRight, Binoculars, ClipboardList, Clapperboard, Play, Radio, Trophy, TrendingUp, CalendarDays, Flame, MapPin, Clock } from 'lucide-react';
 import { useData } from '../store';
+import { useRole } from '../cloud';
 import { season, summarize, fourFactors, perGame, f1, shortName, periodStart } from '../stats';
 import { Card, CountUp, Logo, go, fmtDate, todayISO, gameDateTime, useNow, Bar, catClass } from '../ui';
 import { Court } from '../components/Court';
@@ -9,6 +10,7 @@ export default function Dashboard() {
   const data = useData();
   const { settings: s, players, games, practices, scouts } = data;
   const now = useNow(1000);
+  const isParent = useRole() === 'parent';
   const sea = season(games, s);
   const today = todayISO();
   const live = games.find((g) => g.status === 'live');
@@ -81,7 +83,7 @@ export default function Dashboard() {
               )}
               <div className="row wrap" style={{ marginTop: 24 }}>
                 <button className="btn gold lg" onClick={() => go(`game/${next.id}`)}>
-                  {live ? <Radio /> : <Play />} {live ? 'Back to live stats' : 'Open game day'}
+                  {live ? <Radio /> : <Play />} {isParent ? (live ? 'Follow live' : 'Game day') : live ? 'Back to live stats' : 'Open game day'}
                 </button>
                 {scout && (
                   <button className="btn outline lg" onClick={() => go(`scouting/${scout.id}`)}>
@@ -131,7 +133,7 @@ export default function Dashboard() {
       <div className="grid" style={{ gridTemplateColumns: 'minmax(0,1.35fr) minmax(0,1fr)', gap: 18 }}>
         <div className="col" style={{ gap: 18 }}>
           {/* Practice */}
-          <Card
+          {!isParent && (<Card
             title={practice?.date === today ? "Today's practice" : 'Next practice'}
             icon={<ClipboardList />}
             action={practice && <button className="btn sm gold" onClick={() => go(`practice/${practice.id}/run`)}><Play /> Run practice</button>}
@@ -162,9 +164,9 @@ export default function Dashboard() {
                 </div>
               </>
             ) : (
-              <div className="muted">No practice planned. <button className="btn sm outline" onClick={() => go('practice/new')}>Plan one</button></div>
+              <div className="muted">No practice planned. <button className="btn sm outline edit-only" onClick={() => go('practice/new')}>Plan one</button></div>
             )}
-          </Card>
+          </Card>)}
 
           {/* Last game */}
           {last && (
@@ -218,7 +220,7 @@ export default function Dashboard() {
 
         <div className="col" style={{ gap: 18 }}>
           {/* Leaders */}
-          <Card title="Season leaders" icon={<TrendingUp />} action={<button className="btn sm ghost" onClick={() => go('analytics')}>All stats <ArrowRight /></button>}>
+          <Card title="Season leaders" icon={<TrendingUp />} action={!isParent && <button className="btn sm ghost" onClick={() => go('analytics')}>All stats <ArrowRight /></button>}>
             <div className="grid g2" style={{ gap: 18 }}>
               {(['pts', 'reb', 'ast', 'stl'] as const).map((k) => {
                 const rows = leaders(k);
@@ -227,7 +229,7 @@ export default function Dashboard() {
                   <div key={k}>
                     <div className="eyebrow" style={{ marginBottom: 8 }}>{{ pts: 'Points', reb: 'Rebounds', ast: 'Assists', stl: 'Steals' }[k]}</div>
                     {rows.map((r, i) => (
-                      <div key={r.p.id} style={{ marginBottom: 8, cursor: 'pointer' }} onClick={() => go(`player/${r.p.id}`)}>
+                      <div key={r.p.id} style={{ marginBottom: 8, cursor: 'pointer' }} onClick={() => !isParent && go(`player/${r.p.id}`)}>
                         <div className="row between" style={{ fontSize: 13, marginBottom: 4 }}>
                           <span><span className="faint num" style={{ marginRight: 6 }}>#{r.p.number}</span>{r.p.last}</span>
                           <span className={i === 0 ? 'display gold-text' : 'display'} style={{ fontSize: i === 0 ? 20 : 16 }}>{f1(r.v)}</span>

@@ -111,7 +111,7 @@ export function TeamInsights({ insights, players }: { insights: Insight[]; playe
       <div className="card-hd">
         <h3><Sparkles /> Scouting <span className="gold-text">ourselves</span></h3>
         {bad.some((i) => i.drills?.length) && (
-          <button className="btn gold sm" onClick={() => buildPracticeFrom(bad, drills, bad.slice(0, 2).map((i) => i.title).join(' + '))}>
+          <button className="btn edit-only gold sm" onClick={() => buildPracticeFrom(bad, drills, bad.slice(0, 2).map((i) => i.title).join(' + '))}>
             <Dumbbell size={15} /> Build a practice from these
           </button>
         )}

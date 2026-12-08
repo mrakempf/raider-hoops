@@ -15,7 +15,7 @@ export default function Drills() {
   return (
     <div className="page">
       <PageHead eyebrow={`${drills.length} drills`} title={<>Drill <span className="gold-text">Library</span></>}>
-        <button className="btn gold" onClick={() => setEdit({ id: uid(), name: '', category: 'Offense', minutes: 8, description: '', points: [] })}><Plus /> New drill</button>
+        <button className="btn edit-only gold" onClick={() => setEdit({ id: uid(), name: '', category: 'Offense', minutes: 8, description: '', points: [] })}><Plus /> New drill</button>
       </PageHead>
       <div className="row wrap" style={{ marginBottom: 18, gap: 10 }}>
         <div className="row" style={{ position: 'relative', width: 280 }}>

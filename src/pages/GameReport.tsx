@@ -4,12 +4,15 @@ import { useData, update, uid } from '../store';
 import { summarize, periodName, fmtMin, fmtPct, fourFactors, periodStart } from '../stats';
 import { Card, go, fmtDate, Seg, Logo, Empty, toast } from '../ui';
 import { ShotChart, ScoreFlow } from '../components/Charts';
+import { useCanEdit, useRole } from '../cloud';
 
 export default function GameReport({ id }: { id: string }) {
   const data = useData();
   const { settings: s, players } = data;
   const g = data.games.find((x) => x.id === id);
   const [chart, setChart] = useState<'dots' | 'zones'>('dots');
+  const canEdit = useCanEdit();
+  const isParent = useRole() === 'parent';
   if (!g) return <div className="page"><Empty icon={<Radio />} title="Game not found" /></div>;
   const sum = summarize(g, s);
   const win = sum.us > sum.them;
@@ -40,12 +43,12 @@ export default function GameReport({ id }: { id: string }) {
       <div className="row between no-print" style={{ marginBottom: 10 }}>
         <button className="btn ghost sm" onClick={() => go('schedule')}><ArrowLeft /> Schedule</button>
         <div className="row">
-          {g.status === 'final' && sum.hasEvents && <button className="btn sm ghost" onClick={() => { update((d) => { d.games.find((x) => x.id === g.id)!.status = 'live'; }); go(`game/${g.id}`); }}><RotateCcw /> Reopen stats</button>}
+          {g.status === 'final' && sum.hasEvents && <button className="btn sm ghost edit-only" onClick={() => { update((d) => { d.games.find((x) => x.id === g.id)!.status = 'live'; }); go(`game/${g.id}`); }}><RotateCcw /> Reopen stats</button>}
           {g.status === 'live' && <button className="btn sm gold" onClick={() => go(`game/${g.id}`)}><Radio /> Back to live</button>}
-          {film ? (
+          {isParent ? null : film ? (
             <button className="btn sm outline" onClick={() => go(`film/${film.id}`)}><Clapperboard /> Film</button>
           ) : (
-            <button className="btn sm outline" onClick={() => { const fid = uid(); update((d) => { d.films.unshift({ id: fid, title: `${g.site === 'away' ? '@' : 'vs'} ${g.opponent}`, date: g.date, gameId: g.id, tags: [] }); }); toast('Film session created'); go(`film/${fid}`); }}><Clapperboard /> Start film session</button>
+            <button className="btn sm outline edit-only" onClick={() => { const fid = uid(); update((d) => { d.films.unshift({ id: fid, title: `${g.site === 'away' ? '@' : 'vs'} ${g.opponent}`, date: g.date, gameId: g.id, tags: [] }); }); toast('Film session created'); go(`film/${fid}`); }}><Clapperboard /> Start film session</button>
           )}
           <button className="btn sm" onClick={() => window.print()}><Printer /> Print</button>
         </div>
@@ -165,9 +168,9 @@ export default function GameReport({ id }: { id: string }) {
               })}
               <div className="faint" style={{ fontSize: 12 }}>About {Math.round(ff.poss)} possessions · {(sum.us / Math.max(ff.poss, 1)).toFixed(2)} points per possession</div>
             </Card>
-            <Card title="Postgame notes" icon={<NotebookPen />}>
-              <textarea className="textarea" rows={9} placeholder="What won or lost this game? Adjustments, praise, practice priorities…" value={g.notes} onChange={(e) => update((d) => { d.games.find((x) => x.id === g.id)!.notes = e.target.value; })} />
-            </Card>
+            {!isParent && <Card title="Postgame notes" icon={<NotebookPen />}>
+              <textarea readOnly={!canEdit} className="textarea" rows={9} placeholder="What won or lost this game? Adjustments, praise, practice priorities…" value={g.notes} onChange={(e) => update((d) => { d.games.find((x) => x.id === g.id)!.notes = e.target.value; })} />
+            </Card>}
           </div>
         </>
       )}

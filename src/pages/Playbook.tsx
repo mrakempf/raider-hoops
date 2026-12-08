@@ -16,7 +16,7 @@ export default function Playbook() {
   return (
     <div className="page">
       <PageHead eyebrow={`${plays.length} plays`} title={<>The <span className="gold-text">Playbook</span></>}>
-        <button className="btn gold" onClick={() => setCreating(true)}><Plus /> New play</button>
+        <button className="btn edit-only gold" onClick={() => setCreating(true)}><Plus /> New play</button>
       </PageHead>
       <div className="row wrap" style={{ marginBottom: 18, gap: 8 }}>
         <div className="row" style={{ position: 'relative', width: 240 }}>

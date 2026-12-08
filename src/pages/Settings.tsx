@@ -3,11 +3,15 @@ import { Download, Upload, RotateCcw, Eraser, Sparkles, Shield, Trophy, Database
 import { useData, update, replaceData, resetToDemo, resetToEmpty } from '../store';
 import { PageHead, Card, Field, toast, Logo } from '../ui';
 import type { AppData, Settings } from '../types';
+import { cloudEnabled, useAuth, useCanEdit } from '../cloud';
+import { UsersAdmin, MyAccount } from '../components/UsersAdmin';
 
 export default function SettingsPage() {
   const data = useData();
   const s = data.settings;
   const fileIn = useRef<HTMLInputElement>(null);
+  const auth = useAuth();
+  const canEdit = useCanEdit();
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => update((d) => { d.settings[k] = v; });
   const num = (k: keyof Settings) => (e: React.ChangeEvent<HTMLInputElement>) => set(k, Math.max(0, Number(e.target.value)) as any);
 
@@ -24,7 +28,7 @@ export default function SettingsPage() {
     try {
       const d = JSON.parse(await file.text()) as AppData;
       if (d.version !== 1 || !Array.isArray(d.players)) throw new Error('bad');
-      if (!confirm('Replace everything in the app with this backup?')) return;
+      if (!confirm(cloudEnabled ? "Replace the whole team's data with this backup? Everyone sees the change right away." : 'Replace everything in the app with this backup?')) return;
       replaceData(d);
       toast('Backup restored');
     } catch {
@@ -36,7 +40,14 @@ export default function SettingsPage() {
     <div className="page" style={{ maxWidth: 1100 }}>
       <PageHead eyebrow="App" title={<span className="gold-text">Settings</span>} />
 
-      {data.demo && (
+      {auth.profile && (
+        <div className="col" style={{ gap: 18, marginBottom: 18 }}>
+          <MyAccount />
+          {canEdit && <UsersAdmin />}
+        </div>
+      )}
+
+      {data.demo && canEdit && (
         <div className="card gold-edge" style={{ padding: 20, marginBottom: 18, display: 'flex', alignItems: 'center', gap: 16 }}>
           <Sparkles color="var(--gold)" />
           <div className="grow">
@@ -88,8 +99,8 @@ export default function SettingsPage() {
       </div>
 
       <div style={{ height: 18 }} />
-      <Card title="Your data" icon={<Database />}>
-        <div className="muted" style={{ marginBottom: 14 }}>Everything is saved in this browser on this device. Nothing is sent anywhere. Download a backup to move your data to another device (an iPad on the bench, a laptop in the office) or to keep it safe.</div>
+      <Card title="Your data" icon={<Database />} className="edit-only">
+        <div className="muted" style={{ marginBottom: 14 }}>{cloudEnabled ? 'Team data is saved online and shared live with everyone who signs in. Download a backup now and then to keep your own copy. Restoring a backup replaces the team data for everyone.' : 'Everything is saved in this browser on this device. Nothing is sent anywhere. Download a backup to move your data to another device (an iPad on the bench, a laptop in the office) or to keep it safe.'}</div>
         <div className="row wrap">
           <button className="btn gold" onClick={exportData}><Download /> Download backup</button>
           <button className="btn" onClick={() => fileIn.current?.click()}><Upload /> Restore from backup</button>

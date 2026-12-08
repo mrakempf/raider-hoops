@@ -261,8 +261,8 @@ function Editor({ play }: { play: Play }) {
         <button className="btn ghost sm" onClick={() => go('playbook')}><ArrowLeft /> Playbook</button>
         <div className="row">
           <button className="btn sm ghost" onClick={() => mutPlay((p) => { p.favorite = !p.favorite; })}><Star fill={play.favorite ? 'var(--gold)' : 'none'} color={play.favorite ? 'var(--gold)' : undefined} /> {play.favorite ? 'Favorite' : 'Favorite'}</button>
-          <button className="btn sm ghost" onClick={() => { const nid = uid(); update((d) => { const c = structuredClone(play); c.id = nid; c.name = play.name + ' (copy)'; d.plays.unshift(c); }); go(`playbook/${nid}`); toast('Play copied'); }}><Copy /> Duplicate</button>
-          <button className="btn sm danger" onClick={() => { if (confirm(`Delete "${play.name}"?`)) { update((d) => { d.plays = d.plays.filter((x) => x.id !== play.id); }); go('playbook'); } }}><Trash2 /></button>
+          <button className="btn edit-only sm ghost" onClick={() => { const nid = uid(); update((d) => { const c = structuredClone(play); c.id = nid; c.name = play.name + ' (copy)'; d.plays.unshift(c); }); go(`playbook/${nid}`); toast('Play copied'); }}><Copy /> Duplicate</button>
+          <button className="btn edit-only sm danger" onClick={() => { if (confirm(`Delete "${play.name}"?`)) { update((d) => { d.plays = d.plays.filter((x) => x.id !== play.id); }); go('playbook'); } }}><Trash2 /></button>
           <button className="btn sm outline" onClick={() => setPresent(true)}><Maximize2 /> Present</button>
         </div>
       </div>

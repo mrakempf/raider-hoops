@@ -28,7 +28,7 @@ function ScoutList() {
   return (
     <div className="page">
       <PageHead eyebrow="Prepare" title={<><span className="gold-text">Scouting</span> Reports</>}>
-        <button className="btn gold" onClick={create}><Plus /> New report</button>
+        <button className="btn edit-only gold" onClick={create}><Plus /> New report</button>
       </PageHead>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))' }}>
         {scouts.map((s, i) => {
@@ -68,7 +68,7 @@ function Report({ s }: { s: Scout }) {
         <button className="btn ghost sm" onClick={() => go('scouting')}><ArrowLeft /> All reports</button>
         <div className="row">
           <button className="btn sm" onClick={() => window.print()}><Printer /> Print for the team</button>
-          <button className="btn sm danger" onClick={() => { if (confirm('Delete this scouting report?')) { update((d) => { d.scouts = d.scouts.filter((x) => x.id !== s.id); }); go('scouting'); } }}><Trash2 /></button>
+          <button className="btn edit-only sm danger" onClick={() => { if (confirm('Delete this scouting report?')) { update((d) => { d.scouts = d.scouts.filter((x) => x.id !== s.id); }); go('scouting'); } }}><Trash2 /></button>
         </div>
       </div>
 
@@ -99,7 +99,7 @@ function Report({ s }: { s: Scout }) {
           ))}
           <form className="row no-print" style={{ marginTop: 10 }} onSubmit={(e) => { e.preventDefault(); if (!key.trim()) return; mut((x) => { x.keys.push(key.trim()); }); setKey(''); }}>
             <input className="input" placeholder="Add a key…" value={key} onChange={(e) => setKey(e.target.value)} />
-            <button className="btn icon outline"><Plus /></button>
+            <button className="btn edit-only icon outline"><Plus /></button>
           </form>
         </Card>
         <div className="col" style={{ gap: 18 }}>
@@ -112,7 +112,7 @@ function Report({ s }: { s: Scout }) {
         </div>
       </div>
 
-      <Card title="Personnel" icon={<Users />} action={<button className="btn sm outline no-print" onClick={() => mut((x) => { x.keyPlayers.push({ id: uid(), number: '', name: '', pos: '', threat: 2, notes: '' }); })}><Plus /> Add player</button>}>
+      <Card title="Personnel" icon={<Users />} action={<button className="btn edit-only sm outline no-print" onClick={() => mut((x) => { x.keyPlayers.push({ id: uid(), number: '', name: '', pos: '', threat: 2, notes: '' }); })}><Plus /> Add player</button>}>
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 14 }}>
           {s.keyPlayers.sort((a, b) => b.threat - a.threat).map((p) => {
             const set = (fn: (x: typeof p) => void) => mut((x) => fn(x.keyPlayers.find((y) => y.id === p.id)!));
@@ -141,7 +141,7 @@ function Report({ s }: { s: Scout }) {
       </Card>
 
       <div style={{ height: 18 }} />
-      <Card title="Game plan: plays to run" icon={<PenTool />} action={<button className="btn sm outline no-print" onClick={() => setPicking(true)}><Plus /> Link plays</button>}>
+      <Card title="Game plan: plays to run" icon={<PenTool />} action={<button className="btn edit-only sm outline no-print" onClick={() => setPicking(true)}><Plus /> Link plays</button>}>
         {linked.length === 0 && <div className="muted">Link plays from your playbook that attack this opponent.</div>}
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
           {linked.map((p) => (
@@ -232,7 +232,7 @@ function ScoutNumbers({ s, mut }: { s: Scout; mut: (fn: (x: Scout) => void) => v
               </button>
             )}
             {[...a.watch, ...a.exploit].some((i) => i.drills?.length) && (
-              <button className="btn gold sm" onClick={() => buildPracticeFrom([...a.watch, ...a.exploit], data.drills, `Prep: ${s.opponent}`)}>
+              <button className="btn edit-only gold sm" onClick={() => buildPracticeFrom([...a.watch, ...a.exploit], data.drills, `Prep: ${s.opponent}`)}>
                 <Dumbbell size={14} /> Build {s.opponent} prep practice
               </button>
             )}

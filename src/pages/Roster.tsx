@@ -18,13 +18,13 @@ export default function Roster() {
     <div className="page">
       <PageHead eyebrow={`${settings.season} · ${players.filter((p) => p.active).length} players`} title={<>The <span className="gold-text">Roster</span></>}>
         <Seg value={filter} onChange={setFilter} options={[{ v: 'active', label: 'Active' }, { v: 'all', label: 'All' }]} />
-        <button className="btn gold" onClick={() => setEditing(newPlayer())}>
+        <button className="btn edit-only gold" onClick={() => setEditing(newPlayer())}>
           <UserPlus /> Add player
         </button>
       </PageHead>
       {list.length === 0 ? (
         <Empty icon={<Users />} title="No players yet">
-          <button className="btn gold" onClick={() => setEditing(newPlayer())}><Plus /> Add your first player</button>
+          <button className="btn edit-only gold" onClick={() => setEditing(newPlayer())}><Plus /> Add your first player</button>
         </Empty>
       ) : (
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))' }}>

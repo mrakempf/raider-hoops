@@ -5,11 +5,15 @@ import { summarize, liveClock, fmtClock, periodName, periodLen, foulKey, fmtMin,
 import { Card, Modal, go, useNow, Logo, toast, fmtDate, Empty } from '../ui';
 import { Court, toCourt } from '../components/Court';
 import type { Game, GameEvent, Player, Settings } from '../types';
+import { useCanEdit } from '../cloud';
+import GameWatch from './GameWatch';
 
 export default function GameLive({ id }: { id: string }) {
   const data = useData();
   const g = data.games.find((x) => x.id === id);
+  const canEdit = useCanEdit();
   if (!g) return <div className="page"><Empty icon={<Flag />} title="Game not found" /></div>;
+  if (!canEdit) return <GameWatch g={g} />;
   if (g.status === 'scheduled') return <Pregame g={g} />;
   return <Live g={g} />;
 }

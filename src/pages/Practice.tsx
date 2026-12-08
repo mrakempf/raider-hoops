@@ -51,7 +51,7 @@ function PracticeList() {
             <div className="muted" style={{ fontSize: 13 }}>{fmt12(p.start)} – {fmt12(addMin(p.start, mins))} · {mins} min · {p.blocks.length} blocks</div>
           </div>
           <div className="row" onClick={(e) => e.stopPropagation()}>
-            <button className="btn sm ghost" onClick={() => dup(p)} title="Copy to today"><Copy /></button>
+            <button className="btn edit-only sm ghost" onClick={() => dup(p)} title="Copy to today"><Copy /></button>
             <button className="btn sm gold" onClick={() => go(`practice/${p.id}/run`)}><Play /> Run</button>
           </div>
         </div>
@@ -64,7 +64,7 @@ function PracticeList() {
   return (
     <div className="page">
       <PageHead eyebrow="Prepare" title={<>Practice <span className="gold-text">Planner</span></>}>
-        <button className="btn gold" onClick={() => go('practice/new')}><Plus /> New practice</button>
+        <button className="btn edit-only gold" onClick={() => go('practice/new')}><Plus /> New practice</button>
       </PageHead>
       <div className="eyebrow" style={{ marginBottom: 10 }}>Coming up</div>
       <div className="grid g2" style={{ marginBottom: 28 }}>
@@ -108,7 +108,7 @@ function PracticeEditor({ p }: { p: PracticeT }) {
           <input className="input bare page-title" style={{ fontSize: 'clamp(30px, 3.6vw, 48px)', marginTop: 10, fontFamily: 'var(--display)', textTransform: 'uppercase' }} placeholder="Practice focus…" value={p.focus} onChange={(e) => mut((x) => { x.focus = e.target.value; })} />
         </div>
         <div className="page-actions">
-          <button className="btn danger" onClick={() => { if (confirm('Delete this practice plan?')) { update((d) => { d.practices = d.practices.filter((x) => x.id !== p.id); }); go('practice'); } }}><Trash2 /></button>
+          <button className="btn edit-only danger" onClick={() => { if (confirm('Delete this practice plan?')) { update((d) => { d.practices = d.practices.filter((x) => x.id !== p.id); }); go('practice'); } }}><Trash2 /></button>
           <button className="btn" onClick={() => window.print()}><Printer /> Print</button>
           <button className="btn gold lg" disabled={!p.blocks.length} onClick={() => go(`practice/${p.id}/run`)}><Play /> Run practice</button>
         </div>

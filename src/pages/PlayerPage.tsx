@@ -48,8 +48,8 @@ export default function PlayerPage({ id }: { id: string }) {
           <div style={{ fontSize: 20, fontWeight: 600, marginTop: 16 }} className="muted">{p.first}</div>
           <div className="display gold-text" style={{ fontSize: 'clamp(54px, 7vw, 96px)' }}>{p.last}</div>
           <div className="row" style={{ marginTop: 16 }}>
-            <button className="btn outline sm" onClick={() => setEdit(true)}><Pencil /> Edit profile</button>
-            <button className="btn danger sm" onClick={() => { if (confirm(`Remove ${p.first} ${p.last} from the roster? Their past stats stay in old box scores.`)) { update((d) => { d.players = d.players.filter((x) => x.id !== p.id); }); go('roster'); } }}><Trash2 /> Remove</button>
+            <button className="btn edit-only outline sm" onClick={() => setEdit(true)}><Pencil /> Edit profile</button>
+            <button className="btn edit-only danger sm" onClick={() => { if (confirm(`Remove ${p.first} ${p.last} from the roster? Their past stats stay in old box scores.`)) { update((d) => { d.players = d.players.filter((x) => x.id !== p.id); }); go('roster'); } }}><Trash2 /> Remove</button>
             <span className="faint" style={{ fontSize: 12 }}>{gp} games · season high {best} pts</span>
           </div>
         </div>
@@ -84,9 +84,9 @@ export default function PlayerPage({ id }: { id: string }) {
                 <button className="btn icon sm ghost" onClick={() => update((d) => { d.players.find((x) => x.id === p.id)!.goals.splice(i, 1); })} aria-label="Remove goal"><X /></button>
               </div>
             ))}
-            <form className="row" style={{ marginTop: 10 }} onSubmit={(e) => { e.preventDefault(); if (!goal.trim()) return; update((d) => { d.players.find((x) => x.id === p.id)!.goals.push(goal.trim()); }); setGoal(''); }}>
+            <form className="row edit-only" style={{ marginTop: 10 }} onSubmit={(e) => { e.preventDefault(); if (!goal.trim()) return; update((d) => { d.players.find((x) => x.id === p.id)!.goals.push(goal.trim()); }); setGoal(''); }}>
               <input className="input" placeholder="Add a goal…" value={goal} onChange={(e) => setGoal(e.target.value)} />
-              <button className="btn icon outline" aria-label="Add goal"><Plus /></button>
+              <button className="btn edit-only icon outline" aria-label="Add goal"><Plus /></button>
             </form>
           </Card>
           <Card title="Coach's notes" icon={<NotebookPen />}>

@@ -2,11 +2,12 @@ import { useSyncExternalStore } from 'react';
 import type { AppData } from './types';
 import { buildDemoData, emptyData } from './seed';
 
-const KEY = 'raider-hoops:v1';
+export const LOCAL_KEY = 'raider-hoops:v1';
+let key = LOCAL_KEY;
 
 function load(): AppData {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(LOCAL_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as AppData;
       if (parsed && parsed.version === 1) return parsed;
@@ -18,33 +19,55 @@ function load(): AppData {
 }
 
 let state: AppData = load();
-if (!localStorage.getItem(KEY)) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(state));
-  } catch {
-    /* ignore */
-  }
-}
 const listeners = new Set<() => void>();
 let saveTimer: number | undefined;
 
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
+  } catch (e) {
+    console.error('Save failed', e);
+  }
+}
 function persist() {
   window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(state));
-    } catch (e) {
-      console.error('Save failed', e);
-    }
-  }, 150);
+  saveTimer = window.setTimeout(save, 150);
 }
-window.addEventListener('beforeunload', () => {
+window.addEventListener('beforeunload', save);
+
+/** Local (no-cloud) mode keeps the original behaviour. Cloud mode caches under its own key. */
+export function setStorageKey(k: string) {
+  window.clearTimeout(saveTimer);
+  key = k;
+}
+export function readLocalData(): AppData | null {
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    const raw = localStorage.getItem(LOCAL_KEY);
+    return raw ? (JSON.parse(raw) as AppData) : null;
   } catch {
-    /* ignore */
+    return null;
   }
-});
+}
+
+/** Cloud hooks: `guard` can veto a change (view-only users), `onChange` sends it to the server. */
+type Guard = (prev: AppData, next: AppData) => boolean;
+type OnChange = (prev: AppData, next: AppData) => void;
+let guard: Guard | null = null;
+let onChange: OnChange | null = null;
+export function setCloudHooks(g: Guard | null, c: OnChange | null) {
+  guard = g;
+  onChange = c;
+}
+
+function commit(next: AppData) {
+  if (guard && !guard(state, next)) return false;
+  const prev = state;
+  state = next;
+  persist();
+  onChange?.(prev, next);
+  listeners.forEach((l) => l());
+  return true;
+}
 
 export function getData() {
   return state;
@@ -54,12 +77,15 @@ export function getData() {
 export function update(recipe: (d: AppData) => void) {
   const next = structuredClone(state);
   recipe(next);
-  state = next;
-  persist();
-  listeners.forEach((l) => l());
+  commit(next);
 }
 
 export function replaceData(d: AppData) {
+  return commit(d);
+}
+
+/** Apply data that came from the server: no guard, no echo back to the server. */
+export function applyRemote(d: AppData) {
   state = d;
   persist();
   listeners.forEach((l) => l());

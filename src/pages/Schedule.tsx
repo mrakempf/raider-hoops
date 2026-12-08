@@ -30,7 +30,7 @@ export default function Schedule() {
     <div className="page">
       <PageHead eyebrow={`${settings.season} season`} title={<><span className="gold-text">Schedule</span> & Results</>}>
         <Seg value={view} onChange={setView} options={[{ v: 'all', label: 'All' }, { v: 'upcoming', label: 'Upcoming' }, { v: 'results', label: 'Results' }]} />
-        <button className="btn gold" onClick={() => setEditing(newGame(settings.periodMinutes * 60))}><Plus /> Add game</button>
+        <button className="btn edit-only gold" onClick={() => setEditing(newGame(settings.periodMinutes * 60))}><Plus /> Add game</button>
       </PageHead>
 
       <div className="grid g4" style={{ marginBottom: 22 }}>
@@ -91,7 +91,7 @@ export default function Schedule() {
                     ) : (
                       <button className="btn sm gold" onClick={() => go(`game/${g.id}`)}><Radio /> {g.status === 'live' ? 'Resume' : 'Game day'}</button>
                     )}
-                    <button className="btn icon sm ghost" onClick={() => setEditing(g)} aria-label="Edit game"><Pencil /></button>
+                    <button className="btn edit-only icon sm ghost" onClick={() => setEditing(g)} aria-label="Edit game"><Pencil /></button>
                   </div>
                 </div>
               );
