@@ -15,6 +15,7 @@ export default function Schedule() {
   const list = [...games]
     .filter((g) => view === 'all' || (view === 'upcoming' ? g.status !== 'final' : g.status === 'final'))
     .sort((a, b) => a.date.localeCompare(b.date));
+  const nextId = list.find((g) => g.status === 'scheduled' && g.date >= today)?.id;
   const months: Record<string, Game[]> = {};
   list.forEach((g) => {
     const k = g.date.slice(0, 7);
@@ -54,7 +55,7 @@ export default function Schedule() {
             {gs.map((g, i) => {
               const sum = g.status !== 'scheduled' ? summarize(g, settings) : null;
               const win = sum ? sum.us > sum.them : false;
-              const isNext = g.status === 'scheduled' && g.date >= today && gs.concat().filter((x) => x.status === 'scheduled' && x.date >= today)[0]?.id === g.id;
+              const isNext = g.id === nextId;
               const scout = scouts.find((s) => s.id === g.scoutId || s.opponent === g.opponent);
               return (
                 <div key={g.id} className="row" style={{ padding: '16px 20px', borderTop: i ? '1px solid var(--hair)' : 0, gap: 18, background: isNext ? 'linear-gradient(90deg, var(--gold-a1), transparent 60%)' : undefined }}>
