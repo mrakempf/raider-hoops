@@ -4,14 +4,16 @@ import { useData, update, uid } from '../store';
 import { PageHead, Card, go, fmtDate, todayISO, toast, catClass, Empty, useNow, Portal } from '../ui';
 import { Ring } from '../components/Charts';
 import { addMin, fmt12 } from './Dashboard';
+import { useCanEdit } from '../cloud';
 import type { DrillCategory, Practice as PracticeT, PracticeBlock } from '../types';
 
 export const CATEGORIES: DrillCategory[] = ['Warm-up', 'Ball Handling', 'Shooting', 'Offense', 'Defense', 'Transition', 'Rebounding', 'Conditioning', 'Special Situations', 'Scrimmage', 'Water / Talk'];
 
 export default function Practice({ id, run }: { id?: string; run?: boolean }) {
   const { practices } = useData();
+  const canEdit = useCanEdit();
   useEffect(() => {
-    if (id === 'new') {
+    if (id === 'new' && canEdit) {
       const pid = uid();
       update((d) => d.practices.push({ id: pid, date: todayISO(), start: '15:30', focus: '', blocks: [], notes: '' }));
       go(`practice/${pid}`);
@@ -23,7 +25,7 @@ export default function Practice({ id, run }: { id?: string; run?: boolean }) {
   return (
     <>
       <PracticeEditor p={p} />
-      {run && <Portal><Runner p={p} onExit={() => go(`practice/${p.id}`)} /></Portal>}
+      {run && canEdit && <Portal><Runner p={p} onExit={() => go(`practice/${p.id}`)} /></Portal>}
     </>
   );
 }
@@ -52,7 +54,7 @@ function PracticeList() {
           </div>
           <div className="row" onClick={(e) => e.stopPropagation()}>
             <button className="btn edit-only sm ghost" onClick={() => dup(p)} title="Copy to today"><Copy /></button>
-            <button className="btn sm gold" onClick={() => go(`practice/${p.id}/run`)}><Play /> Run</button>
+            <button className="btn edit-only sm gold" onClick={() => go(`practice/${p.id}/run`)}><Play /> Run</button>
           </div>
         </div>
         <div style={{ display: 'flex', height: 8, borderRadius: 6, overflow: 'hidden', gap: 2, marginTop: 14 }}>
@@ -83,6 +85,7 @@ function PracticeList() {
 
 function PracticeEditor({ p }: { p: PracticeT }) {
   const { drills } = useData();
+  const canEdit = useCanEdit();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<DrillCategory | 'All'>('All');
   const [drag, setDrag] = useState<number | null>(null);
@@ -102,19 +105,19 @@ function PracticeEditor({ p }: { p: PracticeT }) {
       <div className="page-head">
         <div className="grow">
           <div className="row" style={{ gap: 10 }}>
-            <input className="input" type="date" value={p.date} onChange={(e) => mut((x) => { x.date = e.target.value; })} style={{ width: 170 }} />
-            <input className="input" type="time" value={p.start} onChange={(e) => mut((x) => { x.start = e.target.value; })} style={{ width: 130 }} />
+            <input className="input" type="date" readOnly={!canEdit} value={p.date} onChange={(e) => mut((x) => { x.date = e.target.value; })} style={{ width: 170 }} />
+            <input className="input" type="time" readOnly={!canEdit} value={p.start} onChange={(e) => mut((x) => { x.start = e.target.value; })} style={{ width: 130 }} />
           </div>
-          <input className="input bare page-title" style={{ fontSize: 'clamp(30px, 3.6vw, 48px)', marginTop: 10, fontFamily: 'var(--display)', textTransform: 'uppercase' }} placeholder="Practice focus…" value={p.focus} onChange={(e) => mut((x) => { x.focus = e.target.value; })} />
+          <input className="input bare page-title" style={{ fontSize: 'clamp(30px, 3.6vw, 48px)', marginTop: 10, fontFamily: 'var(--display)', textTransform: 'uppercase' }} placeholder="Practice focus…" readOnly={!canEdit} value={p.focus} onChange={(e) => mut((x) => { x.focus = e.target.value; })} />
         </div>
         <div className="page-actions">
           <button className="btn edit-only danger" onClick={() => { if (confirm('Delete this practice plan?')) { update((d) => { d.practices = d.practices.filter((x) => x.id !== p.id); }); go('practice'); } }}><Trash2 /></button>
           <button className="btn" onClick={() => window.print()}><Printer /> Print</button>
-          <button className="btn gold lg" disabled={!p.blocks.length} onClick={() => go(`practice/${p.id}/run`)}><Play /> Run practice</button>
+          <button className="btn edit-only gold lg" disabled={!p.blocks.length} onClick={() => go(`practice/${p.id}/run`)}><Play /> Run practice</button>
         </div>
       </div>
 
-      <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 1.5fr) minmax(300px, 1fr)', gap: 18 }}>
+      <div className="grid" style={{ gridTemplateColumns: canEdit ? 'minmax(0, 1.5fr) minmax(300px, 1fr)' : 'minmax(0, 1fr)', gap: 18 }}>
         <div className="col" style={{ gap: 16 }}>
           <div className="card pad">
             <div className="row between" style={{ marginBottom: 12 }}>
@@ -142,7 +145,7 @@ function PracticeEditor({ p }: { p: PracticeT }) {
                 <div
                   key={b.id}
                   className={`tl-block ${catClass(b.category)} ${drag === i ? 'dragging' : ''} ${over === i && drag !== i ? 'over' : ''}`}
-                  draggable
+                  draggable={canEdit}
                   onDragStart={() => setDrag(i)}
                   onDragOver={(e) => { e.preventDefault(); setOver(i); }}
                   onDragEnd={() => { setDrag(null); setOver(null); }}
@@ -155,30 +158,30 @@ function PracticeEditor({ p }: { p: PracticeT }) {
                   </div>
                   <div className="tl-swatch" style={{ background: 'var(--c)' }} />
                   <div style={{ minWidth: 0 }}>
-                    <input className="input bare" style={{ fontWeight: 700, fontSize: 15, minHeight: 0, padding: '2px 0' }} value={b.name} onChange={(e) => mut((x) => { x.blocks[i].name = e.target.value; })} />
+                    <input className="input bare" style={{ fontWeight: 700, fontSize: 15, minHeight: 0, padding: '2px 0' }} readOnly={!canEdit} value={b.name} onChange={(e) => mut((x) => { x.blocks[i].name = e.target.value; })} />
                     <div className="faint" style={{ fontSize: 11.5, letterSpacing: '.06em', textTransform: 'uppercase', fontWeight: 650 }}>{b.category}</div>
                     {drill && drill.points.length > 0 && <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>{drill.points.join(' · ')}</div>}
-                    <input className="input bare" style={{ fontSize: 13, minHeight: 0, padding: '4px 0', color: 'var(--gold-hi)' }} placeholder="+ coaching note" value={b.notes} onChange={(e) => mut((x) => { x.blocks[i].notes = e.target.value; })} />
+                    {(canEdit || b.notes) && <input className="input bare" style={{ fontSize: 13, minHeight: 0, padding: '4px 0', color: 'var(--gold-hi)' }} placeholder="+ coaching note" readOnly={!canEdit} value={b.notes} onChange={(e) => mut((x) => { x.blocks[i].notes = e.target.value; })} />}
                   </div>
                   <div className="row" style={{ alignItems: 'flex-start', gap: 4 }}>
-                    <button className="btn icon sm ghost" onClick={() => mut((x) => { x.blocks[i].minutes = Math.max(1, x.blocks[i].minutes - 1); })} aria-label="Less time"><Minus /></button>
+                    <button className="btn edit-only icon sm ghost" onClick={() => mut((x) => { x.blocks[i].minutes = Math.max(1, x.blocks[i].minutes - 1); })} aria-label="Less time"><Minus /></button>
                     <div className="display num" style={{ fontSize: 26, minWidth: 34, textAlign: 'center' }}>{b.minutes}<span style={{ fontSize: 12, color: 'var(--text-3)' }}>′</span></div>
-                    <button className="btn icon sm ghost" onClick={() => mut((x) => { x.blocks[i].minutes += 1; })} aria-label="More time"><Plus /></button>
-                    <button className="btn icon sm ghost" onClick={() => mut((x) => { x.blocks.splice(i, 1); })} aria-label="Remove block"><X /></button>
+                    <button className="btn edit-only icon sm ghost" onClick={() => mut((x) => { x.blocks[i].minutes += 1; })} aria-label="More time"><Plus /></button>
+                    <button className="btn edit-only icon sm ghost" onClick={() => mut((x) => { x.blocks.splice(i, 1); })} aria-label="Remove block"><X /></button>
                   </div>
                 </div>
               );
             })}
-            {p.blocks.length === 0 && <div className="card pad muted" style={{ textAlign: 'center' }}>Add drills from the library to build your practice →</div>}
-            <button className="btn ghost" style={{ alignSelf: 'flex-start' }} onClick={() => addBlock({ name: 'New block', category: 'Offense', minutes: 5, notes: '' })}><Plus /> Custom block</button>
+            {p.blocks.length === 0 && <div className="card pad muted" style={{ textAlign: 'center' }}>{canEdit ? 'Add drills from the library to build your practice →' : 'No drills planned yet.'}</div>}
+            <button className="btn edit-only ghost" style={{ alignSelf: 'flex-start' }} onClick={() => addBlock({ name: 'New block', category: 'Offense', minutes: 5, notes: '' })}><Plus /> Custom block</button>
           </div>
 
           <Card title="Practice notes">
-            <textarea className="textarea" placeholder="Attendance, injuries, what went well, what to carry into tomorrow…" value={p.notes} onChange={(e) => mut((x) => { x.notes = e.target.value; })} />
+            <textarea className="textarea" readOnly={!canEdit} placeholder="Attendance, injuries, what went well, what to carry into tomorrow…" value={p.notes} onChange={(e) => mut((x) => { x.notes = e.target.value; })} />
           </Card>
         </div>
 
-        <div className="no-print">
+        <div className="no-print edit-only">
           <div className="card" style={{ position: 'sticky', top: 20 }}>
             <div className="card-hd"><h3>Drill library</h3><button className="btn sm ghost" onClick={() => go('drills')}>Manage</button></div>
             <div className="card-bd">

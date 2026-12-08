@@ -5,6 +5,7 @@ import { go, toast, Empty, Field, Portal } from '../ui';
 import { PlayDiagram } from '../components/PlayDiagram';
 import { toCourt } from '../components/Court';
 import { PLAY_CATS } from './Playbook';
+import { useCanEdit } from '../cloud';
 import type { Frame, Line, LineKind, Play, PlayCategory, Token, TokenKind } from '../types';
 
 type Tool = 'select' | 'O' | 'X' | 'ball' | 'cone' | LineKind | 'erase';
@@ -67,6 +68,7 @@ function Editor({ play }: { play: Play }) {
   const [draft, setDraft] = useState<Line | null>(null);
   const [anim, setAnim] = useState<number | null>(null); // progress across frames
   const [present, setPresent] = useState(false);
+  const canEdit = useCanEdit();
   const svgRef = useRef<SVGSVGElement>(null);
   const frameIdx = Math.min(fi, play.frames.length - 1);
   const frame = play.frames[frameIdx];
@@ -219,11 +221,11 @@ function Editor({ play }: { play: Play }) {
       frame={displayFrame}
       next={nextFrame}
       t={tTween}
-      onPointerDown={onDown}
-      onPointerMove={onMove}
-      onPointerUp={onUp}
-      tokenDown={tokenDown}
-      lineDown={lineDown}
+      onPointerDown={canEdit ? onDown : undefined}
+      onPointerMove={canEdit ? onMove : undefined}
+      onPointerUp={canEdit ? onUp : undefined}
+      tokenDown={canEdit ? tokenDown : undefined}
+      lineDown={canEdit ? lineDown : undefined}
       selected={sel}
       eraser={tool === 'erase'}
     />
@@ -260,15 +262,15 @@ function Editor({ play }: { play: Play }) {
       <div className="row between" style={{ marginBottom: 14 }}>
         <button className="btn ghost sm" onClick={() => go('playbook')}><ArrowLeft /> Playbook</button>
         <div className="row">
-          <button className="btn sm ghost" onClick={() => mutPlay((p) => { p.favorite = !p.favorite; })}><Star fill={play.favorite ? 'var(--gold)' : 'none'} color={play.favorite ? 'var(--gold)' : undefined} /> {play.favorite ? 'Favorite' : 'Favorite'}</button>
+          <button className="btn edit-only sm ghost" onClick={() => mutPlay((p) => { p.favorite = !p.favorite; })}><Star fill={play.favorite ? 'var(--gold)' : 'none'} color={play.favorite ? 'var(--gold)' : undefined} /> {play.favorite ? 'Favorite' : 'Favorite'}</button>
           <button className="btn edit-only sm ghost" onClick={() => { const nid = uid(); update((d) => { const c = structuredClone(play); c.id = nid; c.name = play.name + ' (copy)'; d.plays.unshift(c); }); go(`playbook/${nid}`); toast('Play copied'); }}><Copy /> Duplicate</button>
           <button className="btn edit-only sm danger" onClick={() => { if (confirm(`Delete "${play.name}"?`)) { update((d) => { d.plays = d.plays.filter((x) => x.id !== play.id); }); go('playbook'); } }}><Trash2 /></button>
           <button className="btn sm outline" onClick={() => setPresent(true)}><Maximize2 /> Present</button>
         </div>
       </div>
 
-      <div className="grid" style={{ gridTemplateColumns: '150px minmax(0, 1fr) 300px', gap: 18, alignItems: 'start' }}>
-        <div className="tool-col" style={{ position: 'sticky', top: 20 }}>
+      <div className="grid" style={{ gridTemplateColumns: canEdit ? '150px minmax(0, 1fr) 300px' : 'minmax(0, 1fr) 300px', gap: 18, alignItems: 'start' }}>
+        <div className="tool-col edit-only" style={{ position: 'sticky', top: 20 }}>
           {TOOLS.map((tl) => (
             <button key={tl.t} className={`tool ${tool === tl.t ? 'on' : ''}`} onClick={() => setTool(tl.t)} title={`${tl.label} (${tl.key})`}>
               <tl.icon /> <span className="grow" style={{ textAlign: 'left' }}>{tl.label}</span> <span className="kbd">{tl.key}</span>
@@ -283,9 +285,9 @@ function Editor({ play }: { play: Play }) {
           <div className="row between" style={{ margin: '14px 0 8px' }}>
             <div className="row">
               <button className="btn gold" onClick={play_}>{animating ? <><Pause /> Stop</> : <><PlayIcon /> Animate play</>}</button>
-              <span className="faint" style={{ fontSize: 12 }}>Space to animate · arrows to step frames · drag to move</span>
+              <span className="faint" style={{ fontSize: 12 }}>Space to animate · arrows to step frames{canEdit ? ' · drag to move' : ''}</span>
             </div>
-            <button className="btn outline" onClick={addFrame}><Plus /> Next frame</button>
+            <button className="btn edit-only outline" onClick={addFrame}><Plus /> Next frame</button>
           </div>
           <div className="frame-strip">
             {play.frames.map((f, i) => (
@@ -297,20 +299,20 @@ function Editor({ play }: { play: Play }) {
           </div>
           <div className="row" style={{ marginTop: 6 }}>
             <span className="display gold-text" style={{ fontSize: 22 }}>{frameIdx + 1}</span>
-            <input className="input" placeholder="Caption for this frame: what's the read, who's open…" value={frame.caption} onChange={(e) => mutFrame((f) => { f.caption = e.target.value; })} />
-            {play.frames.length > 1 && <button className="btn icon ghost" title="Delete frame" onClick={() => { mutPlay((p) => { p.frames.splice(frameIdx, 1); }); setFi(Math.max(0, frameIdx - 1)); }}><Trash2 /></button>}
+            {canEdit ? <input className="input" placeholder="Caption for this frame: what's the read, who's open…" value={frame.caption} onChange={(e) => mutFrame((f) => { f.caption = e.target.value; })} /> : <div className="muted" style={{ fontSize: 14 }}>{frame.caption}</div>}
+            {play.frames.length > 1 && <button className="btn edit-only icon ghost" title="Delete frame" onClick={() => { mutPlay((p) => { p.frames.splice(frameIdx, 1); }); setFi(Math.max(0, frameIdx - 1)); }}><Trash2 /></button>}
           </div>
         </div>
 
         <div className="card pad col" style={{ gap: 14, position: 'sticky', top: 20 }}>
-          <Field label="Play name"><input className="input display" style={{ fontSize: 24, fontFamily: 'var(--display)' }} value={play.name} onChange={(e) => mutPlay((p) => { p.name = e.target.value; })} /></Field>
+          <Field label="Play name"><input className="input display" style={{ fontSize: 24, fontFamily: 'var(--display)' }} readOnly={!canEdit} value={play.name} onChange={(e) => mutPlay((p) => { p.name = e.target.value; })} /></Field>
           <Field label="Category">
-            <select className="select" value={play.category} onChange={(e) => mutPlay((p) => { p.category = e.target.value as PlayCategory; })}>
+            <select className="select" disabled={!canEdit} value={play.category} onChange={(e) => mutPlay((p) => { p.category = e.target.value as PlayCategory; })}>
               {PLAY_CATS.map((c) => <option key={c}>{c}</option>)}
             </select>
           </Field>
-          <Field label="Coaching notes"><textarea className="textarea" rows={8} value={play.notes} onChange={(e) => mutPlay((p) => { p.notes = e.target.value; })} placeholder="When to call it, counters, who it's for…" /></Field>
-          <div className="faint" style={{ fontSize: 12, lineHeight: 1.6 }}>
+          <Field label="Coaching notes"><textarea className="textarea" rows={8} readOnly={!canEdit} value={play.notes} onChange={(e) => mutPlay((p) => { p.notes = e.target.value; })} placeholder="When to call it, counters, who it's for…" /></Field>
+          <div className="faint edit-only" style={{ fontSize: 12, lineHeight: 1.6 }}>
             <b style={{ color: 'var(--text-2)' }}>How to draw:</b> place players, then draw cuts, passes, dribbles and screens starting on a player. Press <span className="kbd">Next frame</span> and the players move to where their lines end. Animate to watch the whole play.
           </div>
         </div>

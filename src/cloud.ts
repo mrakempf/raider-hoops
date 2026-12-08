@@ -34,12 +34,16 @@ export function useAuth() {
   return useSyncExternalStore((l) => (subs.add(l), () => subs.delete(l)), () => auth);
 }
 export const canEditRole = (r?: Role | null) => !cloudEnabled || r === 'admin' || r === 'coach';
+/** Dev only: localStorage 'rh-dev-role' = player | parent previews another role in local mode. */
+const devRole = (import.meta.env.DEV && (localStorage.getItem('rh-dev-role') as Role | null)) || null;
 export function useCanEdit() {
   const a = useAuth();
+  if (devRole) return devRole === 'admin' || devRole === 'coach';
   return a.status === 'local' || canEditRole(a.profile?.role);
 }
 export function useRole(): Role {
   const a = useAuth();
+  if (devRole) return devRole;
   return a.status === 'local' ? 'admin' : a.profile?.role || 'parent';
 }
 

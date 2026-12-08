@@ -1,3 +1,4 @@
+import { useCanEdit } from '../cloud';
 import { useState } from 'react';
 import { Plus, Search, Clock } from 'lucide-react';
 import { useData, update, uid } from '../store';
@@ -7,6 +8,7 @@ import type { Drill, DrillCategory } from '../types';
 
 export default function Drills() {
   const { drills, practices } = useData();
+  const canEdit = useCanEdit();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<DrillCategory | 'All'>('All');
   const [edit, setEdit] = useState<Drill | null>(null);
@@ -28,7 +30,7 @@ export default function Drills() {
       </div>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
         {list.map((d, i) => (
-          <div key={d.id} className={`card hover ${catClass(d.category)}`} style={{ padding: 18, cursor: 'pointer', animation: `rise .4s ${i * 20}ms both`, borderTop: '3px solid var(--c)' }} onClick={() => setEdit(d)}>
+          <div key={d.id} className={`card hover ${catClass(d.category)}`} style={{ padding: 18, cursor: canEdit ? 'pointer' : 'default', animation: `rise .4s ${i * 20}ms both`, borderTop: '3px solid var(--c)' }} onClick={() => canEdit && setEdit(d)}>
             <div className="row between">
               <span className="eyebrow" style={{ color: 'var(--c)' }}>{d.category}</span>
               <span className="chip"><Clock size={11} /> {d.minutes} min</span>

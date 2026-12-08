@@ -3,6 +3,7 @@ import { ThumbsUp, Wrench, Plus, Dumbbell, Sparkles, ChevronDown } from 'lucide-
 import type { Drill } from '../types';
 import { update, uid, useData } from '../store';
 import { go, toast, todayISO } from '../ui';
+import { useCanEdit } from '../cloud';
 import { findDrills, type Insight, type Gauge as GaugeT } from '../insights';
 
 /** Horizontal gauge: track from min→max, gold tick at the typical value, dot at ours. */
@@ -19,8 +20,9 @@ export function Gauge({ g, tone }: { g: GaugeT; tone: Insight['tone'] }) {
   );
 }
 
-export function InsightItem({ i, onAddDrill, showDrills = true }: { i: Insight; onAddDrill?: (d: Drill) => void; showDrills?: boolean }) {
+export function InsightItem({ i, onAddDrill: add, showDrills = true }: { i: Insight; onAddDrill?: (d: Drill) => void; showDrills?: boolean }) {
   const drills = useData((d) => d.drills);
+  const onAddDrill = useCanEdit() ? add : undefined;
   const sugg = showDrills ? findDrills(i.drills, drills) : [];
   return (
     <div className={`insight ${i.tone}`}>
@@ -35,7 +37,7 @@ export function InsightItem({ i, onAddDrill, showDrills = true }: { i: Insight; 
         <div className="insight-drills">
           <Dumbbell size={13} />
           {sugg.map((d) => (
-            <button key={d.id} className="chip drill-chip" onClick={() => onAddDrill?.(d)} title="Add to next practice">
+            <button key={d.id} className="chip drill-chip" onClick={() => onAddDrill?.(d)} disabled={!onAddDrill} title={onAddDrill ? 'Add to next practice' : d.name}>
               {d.name} {onAddDrill && <Plus size={11} />}
             </button>
           ))}
@@ -102,6 +104,7 @@ export function InsightColumn({ title, icon, tone, items, empty, max = 5, onAddD
 
 /** Team "Doing well / Needs work" with drill suggestions. */
 export function TeamInsights({ insights, players }: { insights: Insight[]; players?: Insight[] }) {
+  const canEdit = useCanEdit();
   const drills = useData((d) => d.drills);
   const good = useMemo(() => insights.filter((i) => i.tone === 'good'), [insights]);
   const bad = useMemo(() => insights.filter((i) => i.tone !== 'good'), [insights]);
@@ -129,7 +132,7 @@ export function TeamInsights({ insights, players }: { insights: Insight[]; playe
         </div>
       )}
       <div className="faint" style={{ fontSize: 11, marginTop: 12 }}>
-        "Typical" marks are rough Michigan high school varsity norms (32-minute games, no shot clock). Tap a drill to drop it into your next practice.
+        "Typical" marks are rough Michigan high school varsity norms (32-minute games, no shot clock). {canEdit ? 'Tap a drill to drop it into your next practice.' : ''}
       </div>
     </section>
   );
