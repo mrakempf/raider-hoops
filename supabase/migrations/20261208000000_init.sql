@@ -52,6 +52,12 @@ create policy "items: staff update" on public.items for update
 drop policy if exists "items: staff delete" on public.items;
 create policy "items: staff delete" on public.items for delete using (public.my_role() in ('admin', 'coach'));
 
+-- Expose the tables to the API (row-level security above still decides who sees what).
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles to authenticated;
+grant select, insert, update, delete on public.items to authenticated;
+grant execute on function public.my_role() to authenticated;
+
 do $$ begin
   alter publication supabase_realtime add table public.items;
 exception when duplicate_object then null; end $$;

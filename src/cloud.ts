@@ -71,6 +71,7 @@ export async function signOut() {
   localStorage.removeItem(QUEUE);
   queue.clear();
   await sb.auth.signOut({ scope: 'local' });
+  applyRemote(blank());
   setAuth({ status: 'signedOut', profile: null });
 }
 
@@ -116,10 +117,9 @@ async function enter(userId: string) {
     const q = JSON.parse(localStorage.getItem(QUEUE) || '[]') as [string, Pending][];
     q.forEach(([k, v]) => queue.set(k, v));
   } catch { /* ignore */ }
-  try {
-    const cached = localStorage.getItem(CACHE);
-    if (cached) applyRemote(JSON.parse(cached));
-  } catch { /* ignore */ }
+  let cached: AppData | null = null;
+  try { cached = JSON.parse(localStorage.getItem(CACHE) || 'null'); } catch { /* ignore */ }
+  applyRemote(cached || blank());
   setAuth({ status: 'ready', profile: profile as Profile, error: undefined });
   setCloudHooks(guard, onLocalChange);
   await refresh();
@@ -128,6 +128,10 @@ async function enter(userId: string) {
 }
 
 // ---------------- loading ----------------
+/** Empty team shell shown until the server data arrives (never the demo season). */
+function blank(): AppData {
+  return { version: 1, settings: { ...defaultSettings }, players: [], games: [], drills: [], practices: [], plays: [], scouts: [], films: [], docs: readLocalData()?.docs, demo: false };
+}
 const ords = new Map<string, number>();
 const k = (c: string, id: string) => `${c}/${id}`;
 
