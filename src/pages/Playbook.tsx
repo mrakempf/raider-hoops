@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Plus, Star, Layers, Search } from 'lucide-react';
-import { useData, update, uid } from '../store';
+import { useData, update, uid, stampTeam } from '../store';
 import { PageHead, go, Modal, Field, Seg } from '../ui';
 import { PlayDiagram } from '../components/PlayDiagram';
 import type { Play, PlayCategory } from '../types';
@@ -65,7 +65,7 @@ function NewPlayModal({ onClose }: { onClose: () => void }) {
       : [[25, 60], [10, 50], [40, 50], [8, 30], [42, 30]];
     const tokens = base.map(([x, y], i) => ({ id: uid(), kind: (def ? 'X' : 'O') as 'X' | 'O', label: String(i + 1), x, y: def ? y - 3 : y }));
     if (!def) tokens.push({ id: uid(), kind: 'ball' as any, label: '', x: base[0][0] + 1.6, y: base[0][1] + 1.5 });
-    const play: Play = { id, name: name.trim() || 'New play', category, court, frames: [{ id: uid(), tokens, lines: [], caption: '' }], notes: '' };
+    const play: Play = { ...stampTeam(), id, name: name.trim() || 'New play', category, court, frames: [{ id: uid(), tokens, lines: [], caption: '' }], notes: '' };
     update((d) => d.plays.unshift(play));
     go(`playbook/${id}`);
   };

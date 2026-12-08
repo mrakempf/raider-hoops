@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Plus, Upload, Play, Pause, Rewind, FastForward, ChevronLeft, ChevronRight, PenLine, Eraser, Tag, Trash2, ListVideo, Clapperboard, Maximize, ThumbsUp, ThumbsDown, Circle as CircleIcon, Square } from 'lucide-react';
-import { useData, update, uid } from '../store';
+import { useData, update, uid, stampTeam } from '../store';
 import { PageHead, go, fmtDate, todayISO, Empty, toast, Modal, Field } from '../ui';
 import { fmtMin } from '../stats';
 import { putVideo, getVideo, deleteVideo } from '../idb';
@@ -26,7 +26,7 @@ function FilmList() {
   const create = () => {
     const nid = uid();
     const g = games.find((x) => x.id === gameId);
-    update((d) => d.films.unshift({ id: nid, title: title || (g ? `${g.site === 'away' ? '@' : 'vs'} ${g.opponent}` : 'Film session'), date: g?.date || todayISO(), gameId: gameId || undefined, tags: [] }));
+    update((d) => d.films.unshift({ ...stampTeam(), id: nid, title: title || (g ? `${g.site === 'away' ? '@' : 'vs'} ${g.opponent}` : 'Film session'), date: g?.date || todayISO(), gameId: gameId || undefined, tags: [] }));
     go(`film/${nid}`);
   };
   return (

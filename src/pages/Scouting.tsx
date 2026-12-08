@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Plus, ArrowLeft, Binoculars, Flame, Trash2, Printer, Swords, Shield, KeyRound, Users, PenTool, X, BarChart3, Target, AlertTriangle, ThumbsUp, TrendingDown, Dumbbell } from 'lucide-react';
 import { opponentAnalysis } from '../insights';
 import { InsightColumn, addDrillToNextPractice, buildPracticeFrom } from '../components/Insights';
-import { useData, update, uid } from '../store';
+import { useData, update, uid, stampTeam } from '../store';
 import { PageHead, Card, go, fmtDate, todayISO, Empty, Modal, Field } from '../ui';
 import { PlayDiagram } from '../components/PlayDiagram';
 import type { Scout, OppStats } from '../types';
@@ -22,7 +22,7 @@ function ScoutList() {
   const today = todayISO();
   const create = () => {
     const nid = uid();
-    update((d) => d.scouts.unshift({ id: nid, opponent: 'New opponent', record: '', coach: '', style: '', offense: '', defense: '', keyPlayers: [], keys: [], playIds: [], updated: today }));
+    update((d) => d.scouts.unshift({ ...stampTeam(), id: nid, opponent: 'New opponent', record: '', coach: '', style: '', offense: '', defense: '', keyPlayers: [], keys: [], playIds: [], updated: today }));
     go(`scouting/${nid}`);
   };
   return (

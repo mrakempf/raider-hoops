@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Plus, Play, Pause, SkipForward, SkipBack, X, Copy, Trash2, Search, GripVertical, ClipboardList, Printer, ArrowLeft, Minus, Clock } from 'lucide-react';
-import { useData, update, uid } from '../store';
+import { useData, update, uid, stampTeam } from '../store';
 import { PageHead, Card, go, fmtDate, todayISO, toast, catClass, Empty, useNow, Portal } from '../ui';
 import { Ring } from '../components/Charts';
 import { addMin, fmt12 } from './Dashboard';
@@ -15,7 +15,7 @@ export default function Practice({ id, run }: { id?: string; run?: boolean }) {
   useEffect(() => {
     if (id === 'new' && canEdit) {
       const pid = uid();
-      update((d) => d.practices.push({ id: pid, date: todayISO(), start: '15:30', focus: '', blocks: [], notes: '' }));
+      update((d) => d.practices.push({ ...stampTeam(), id: pid, date: todayISO(), start: '15:30', focus: '', blocks: [], notes: '' }));
       go(`practice/${pid}`);
     }
   }, [id]);

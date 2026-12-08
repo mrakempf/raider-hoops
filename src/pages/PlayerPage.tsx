@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, Pencil, Trash2, Target, Plus, X, NotebookPen, Clapperboard, Crosshair, ListOrdered } from 'lucide-react';
-import { useData, update } from '../store';
+import { useData, update, useAllPlayers, useTeam, teamOf } from '../store';
 import { season, summarize, f1, fmtPct, fmtMin } from '../stats';
 import { PageHead, Card, go, fmtDate, Seg, CountUp, Empty } from '../ui';
 import { ShotChart } from '../components/Charts';
@@ -8,7 +8,9 @@ import { PlayerModal } from './Roster';
 
 export default function PlayerPage({ id }: { id: string }) {
   const data = useData();
-  const p = data.players.find((x) => x.id === id);
+  const all = useAllPlayers();
+  const team = useTeam();
+  const p = all.find((x) => x.id === id);
   const [edit, setEdit] = useState(false);
   const [chart, setChart] = useState<'dots' | 'zones'>('dots');
   const [goal, setGoal] = useState('');
@@ -44,6 +46,7 @@ export default function PlayerPage({ id }: { id: string }) {
             <span className="chip">Grade {p.grade}</span>
             {p.height && <span className="chip">{p.height}</span>}
             {!p.active && <span className="chip loss">Inactive</span>}
+            {teamOf(p) !== team && <span className="chip gold">{teamOf(p) === 'jv' ? 'JV player · varsity games below' : 'Varsity player · JV games below'}</span>}
           </div>
           <div style={{ fontSize: 20, fontWeight: 600, marginTop: 16 }} className="muted">{p.first}</div>
           <div className="display gold-text" style={{ fontSize: 'clamp(54px, 7vw, 96px)' }}>{p.last}</div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, Printer, RotateCcw, Crosshair, Activity, Gauge, NotebookPen, Radio, Clapperboard } from 'lucide-react';
-import { useData, update, uid } from '../store';
+import { useData, update, uid, stampTeam, useAllPlayers } from '../store';
 import { summarize, periodName, fmtMin, fmtPct, fourFactors, periodStart } from '../stats';
 import { Card, go, fmtDate, Seg, Logo, Empty, toast } from '../ui';
 import { ShotChart, ScoreFlow } from '../components/Charts';
@@ -8,7 +8,8 @@ import { useCanEdit, useRole } from '../cloud';
 
 export default function GameReport({ id }: { id: string }) {
   const data = useData();
-  const { settings: s, players } = data;
+  const { settings: s } = data;
+  const players = useAllPlayers();
   const g = data.games.find((x) => x.id === id);
   const [chart, setChart] = useState<'dots' | 'zones'>('dots');
   const canEdit = useCanEdit();
@@ -48,7 +49,7 @@ export default function GameReport({ id }: { id: string }) {
           {isParent ? null : film ? (
             <button className="btn sm outline" onClick={() => go(`film/${film.id}`)}><Clapperboard /> Film</button>
           ) : (
-            <button className="btn sm outline edit-only" onClick={() => { const fid = uid(); update((d) => { d.films.unshift({ id: fid, title: `${g.site === 'away' ? '@' : 'vs'} ${g.opponent}`, date: g.date, gameId: g.id, tags: [] }); }); toast('Film session created'); go(`film/${fid}`); }}><Clapperboard /> Start film session</button>
+            <button className="btn sm outline edit-only" onClick={() => { const fid = uid(); update((d) => { d.films.unshift({ ...stampTeam(), id: fid, title: `${g.site === 'away' ? '@' : 'vs'} ${g.opponent}`, date: g.date, gameId: g.id, tags: [] }); }); toast('Film session created'); go(`film/${fid}`); }}><Clapperboard /> Start film session</button>
           )}
           <button className="btn sm" onClick={() => window.print()}><Printer /> Print</button>
         </div>

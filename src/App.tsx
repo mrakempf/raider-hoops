@@ -24,17 +24,11 @@ import Rulebook from './pages/Rulebook';
 
 type NavItem = { path: string; label: string; icon: any; team?: TeamKey };
 const NAV: { group: string; items: NavItem[] }[] = [
-  { group: 'Varsity', items: [
-    { path: '', label: 'Locker Room', icon: Home, team: 'varsity' },
-    { path: 'schedule', label: 'Schedule', icon: CalendarDays, team: 'varsity' },
-    { path: 'gameday', label: 'Game Day', icon: Radio, team: 'varsity' },
-    { path: 'roster', label: 'Roster', icon: Users, team: 'varsity' },
-  ] },
-  { group: 'JV', items: [
-    { path: 'schedule', label: 'JV Schedule', icon: CalendarDays, team: 'jv' },
-    { path: 'gameday', label: 'JV Game Day', icon: Radio, team: 'jv' },
-    { path: 'roster', label: 'JV Roster', icon: Users, team: 'jv' },
-    { path: 'analytics', label: 'JV Stats', icon: BarChart3, team: 'jv' },
+  { group: 'Team', items: [
+    { path: '', label: 'Locker Room', icon: Home },
+    { path: 'schedule', label: 'Schedule', icon: CalendarDays },
+    { path: 'gameday', label: 'Game Day', icon: Radio },
+    { path: 'roster', label: 'Roster', icon: Users },
   ] },
   { group: 'Prepare', items: [
     { path: 'practice', label: 'Practice Planner', icon: ClipboardList },
@@ -45,7 +39,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
   ] },
   { group: 'Review', items: [
     { path: 'film', label: 'Film Room', icon: Clapperboard },
-    { path: 'analytics', label: 'Season Analytics', icon: BarChart3, team: 'varsity' },
+    { path: 'analytics', label: 'Season Analytics', icon: BarChart3 },
   ] },
 ];
 
@@ -59,8 +53,8 @@ export default function App() {
 }
 
 const PARENT_SECTIONS = [undefined, 'schedule', 'game'];
-/** Pages that show one team's roster, schedule or stats get the Varsity / JV switch. */
-const TEAM_SECTIONS = [undefined, 'schedule', 'game', 'roster', 'player', 'analytics', 'settings'];
+/** Everything is per team except the drill library and the rule book. */
+const SHARED_SECTIONS = ['drills', 'rulebook'];
 
 function Shell() {
   const route = useRoute();
@@ -91,12 +85,12 @@ function Shell() {
     else go(p);
   };
   const activeKey = section === 'game' ? 'gameday' : section === 'player' ? 'roster' : section || '';
-  const isActive = (it: NavItem) => activeKey === it.path && (!it.team || !TEAM_SECTIONS.includes(section) || it.team === team);
+  const isActive = (it: NavItem) => activeKey === it.path;
 
   useEffect(() => {
     if (isParent && !PARENT_SECTIONS.includes(section)) go('');
   }, [isParent, section]);
-  const nav_ = isParent ? NAV.slice(0, 2).map((g) => ({ ...g, items: g.items.filter((i) => i.path !== 'roster' && i.path !== 'analytics') })) : NAV;
+  const nav_ = isParent ? NAV.slice(0, 1).map((g) => ({ ...g, items: g.items.filter((i) => i.path !== 'roster') })) : NAV;
   const tabs = isParent
     ? [{ p: '', l: 'Home', i: Home }, { p: 'schedule', l: 'Schedule', i: CalendarDays }, { p: 'gameday', l: 'Game', i: Radio }] as { p: string; l: string; i: any }[]
     : [
@@ -145,7 +139,7 @@ function Shell() {
               <button key={it.label} className={`nav-item ${isActive(it) ? 'active' : ''}`} onClick={() => nav(it.path, it.team)} title={it.label}>
                 <it.icon />
                 <span>{it.label}</span>
-                {it.path === 'gameday' && liveFor(it.team || 'varsity') && <i className="live-dot" />}
+                {it.path === 'gameday' && (liveFor('varsity') || liveFor('jv')) && <i className="live-dot" />}
               </button>
             ))}
           </div>
@@ -182,7 +176,7 @@ function Shell() {
         </div>
       </aside>
       <main className="main" id="main">
-        {TEAM_SECTIONS.includes(section) && <TeamBar team={team} />}
+        {!SHARED_SECTIONS.includes(section as string) && <TeamBar team={team} />}
         <div key={route.join('/') + team}>{page}</div>
       </main>
       <nav className="tabbar">
@@ -200,13 +194,13 @@ function Shell() {
 
 /** Varsity / JV switch shown above team pages (roster, schedule, games, stats). */
 function TeamBar({ team }: { team: TeamKey }) {
-  const [section] = useRoute();
+  const [section, arg] = useRoute();
   const pick = (t: TeamKey) => {
     if (t === team) return;
     setTeam(t);
-    // A game or player page belongs to one team; go to that team's list instead.
-    if (section === 'game') go('schedule');
-    if (section === 'player') go('roster');
+    // A single game, player, plan, play, report or film belongs to one team; go to that team's list.
+    const list: Record<string, string> = { game: 'schedule', player: 'roster', practice: 'practice', playbook: 'playbook', scouting: 'scouting', film: 'film' };
+    if (section && list[section] && arg) go(list[section]);
   };
   return (
     <div className={`team-bar ${team}`}>

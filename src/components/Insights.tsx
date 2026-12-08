@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { ThumbsUp, Wrench, Plus, Dumbbell, Sparkles, ChevronDown } from 'lucide-react';
 import type { Drill } from '../types';
-import { update, uid, useData } from '../store';
+import { update, uid, useData, stampTeam, getTeam, teamOf } from '../store';
 import { go, toast, todayISO } from '../ui';
 import { useCanEdit } from '../cloud';
 import { findDrills, type Insight, type Gauge as GaugeT } from '../insights';
@@ -52,7 +52,7 @@ export function addDrillToNextPractice(d: Drill) {
   const today = todayISO();
   let target = '';
   update((data) => {
-    const next = [...data.practices].filter((p) => p.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+    const next = [...data.practices].filter((p) => teamOf(p) === getTeam() && p.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
     if (next) {
       target = next.id;
       if (!next.blocks.some((b) => b.drillId === d.id)) next.blocks.push({ id: uid(), drillId: d.id, name: d.name, category: d.category, minutes: d.minutes, notes: 'From stat insights' });
@@ -60,7 +60,7 @@ export function addDrillToNextPractice(d: Drill) {
       const t = new Date();
       t.setDate(t.getDate() + 1);
       target = uid();
-      data.practices.push({ id: target, date: t.toISOString().slice(0, 10), start: '15:30', focus: 'Stat insights', notes: '', blocks: [{ id: uid(), drillId: d.id, name: d.name, category: d.category, minutes: d.minutes, notes: 'From stat insights' }] });
+      data.practices.push({ ...stampTeam(), id: target, date: t.toISOString().slice(0, 10), start: '15:30', focus: 'Stat insights', notes: '', blocks: [{ id: uid(), drillId: d.id, name: d.name, category: d.category, minutes: d.minutes, notes: 'From stat insights' }] });
     }
   });
   toast(`${d.name} added to next practice`);
@@ -78,6 +78,7 @@ export function buildPracticeFrom(list: Insight[], drills: Drill[], focus: strin
   const id = uid();
   update((data) =>
     data.practices.push({
+      ...stampTeam(),
       id, date: t.toISOString().slice(0, 10), start: '15:30', focus, notes: `Built from stat insights: ${list.slice(0, 4).map((i) => i.title).join(', ')}.`,
       blocks: seq.map((d) => ({ id: uid(), drillId: d.id, name: d.name, category: d.category, minutes: d.minutes, notes: '' })),
     }),

@@ -53,6 +53,7 @@ export type GameStatus = 'scheduled' | 'live' | 'final';
 export interface Game {
   id: ID;
   team?: TeamKey; // missing = varsity
+  callUps?: ID[]; // players from the other team who dress for this game
   date: string; // ISO date
   time: string; // 7:30 PM
   opponent: string;
@@ -105,6 +106,7 @@ export interface PracticeBlock {
 }
 
 export interface Practice {
+  team?: TeamKey;
   id: ID;
   date: string;
   start: string; // "15:30"
@@ -135,6 +137,7 @@ export interface Frame {
 }
 export type PlayCategory = 'Half-court Set' | 'Motion' | 'BLOB' | 'SLOB' | 'Press Break' | 'Zone Offense' | 'Defense' | 'Press' | 'Late Game';
 export interface Play {
+  team?: TeamKey;
   id: ID;
   name: string;
   category: PlayCategory;
@@ -181,6 +184,7 @@ export interface RuleDoc {
 }
 
 export interface Scout {
+  team?: TeamKey;
   id: ID;
   opponent: string;
   stats?: OppStats;
@@ -206,6 +210,7 @@ export interface FilmTag {
   drawing?: string; // data URL snapshot of telestration
 }
 export interface FilmSession {
+  team?: TeamKey;
   id: ID;
   title: string;
   date: string;

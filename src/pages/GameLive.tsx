@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Play, Pause, Undo2, Flag, ChevronRight, Binoculars, ArrowLeftRight, Timer, Trash2, FileText, Users, Check, Minus, Plus } from 'lucide-react';
-import { useData, update, uid } from '../store';
+import { useData, update, uid, useAllPlayers, teamOf } from '../store';
 import { summarize, liveClock, fmtClock, periodName, periodLen, foulKey, fmtMin, shortName } from '../stats';
 import { Card, Modal, go, useNow, Logo, toast, fmtDate, Empty } from '../ui';
 import { Court, toCourt } from '../components/Court';
@@ -18,10 +18,29 @@ export default function GameLive({ id }: { id: string }) {
   return <Live g={g} />;
 }
 
+/** Players who can play in this game: its team's roster plus anyone called up. */
+export function useGameRoster(g: Game) {
+  const all = useAllPlayers();
+  return useMemo(() => all.filter((p) => teamOf(p) === teamOf(g) || (g.callUps || []).includes(p.id)), [all, g]);
+}
+
 // ---------------- Pregame ----------------
 function Pregame({ g }: { g: Game }) {
-  const { players, settings, scouts, games } = useData();
+  const { settings, scouts, games } = useData();
+  const all = useAllPlayers();
+  const players = useGameRoster(g);
   const roster = players.filter((p) => p.active).sort((a, b) => Number(a.number) - Number(b.number));
+  const otherTeam = teamOf(g) === 'jv' ? 'varsity' : 'jv';
+  const pool = all.filter((p) => p.active && teamOf(p) === otherTeam).sort((a, b) => Number(a.number) - Number(b.number));
+  const callUps = g.callUps || [];
+  const toggleCallUp = (pid: string) => {
+    const on = callUps.includes(pid);
+    update((d) => {
+      const x = d.games.find((y) => y.id === g.id)!;
+      x.callUps = on ? (x.callUps || []).filter((id) => id !== pid) : [...(x.callUps || []), pid];
+    });
+    if (on) setStarters((s) => s.filter((x) => x !== pid));
+  };
   const lastFive = () => {
     const last = games.filter((x) => x.status === 'final' && x.starters.length === 5).sort((a, b) => b.date.localeCompare(a.date))[0];
     const five = (last?.starters || []).filter((id) => roster.some((p) => p.id === id));
@@ -64,7 +83,7 @@ function Pregame({ g }: { g: Game }) {
               <button key={p.id} className={`pbtn ${on ? 'sel' : ''}`} onClick={() => toggle(p.id)}>
                 <div className="n">{p.number}</div>
                 <div className="nm">{p.first} {p.last}</div>
-                <div className="ln">{p.pos} · {p.height}</div>
+                <div className="ln">{callUps.includes(p.id) ? (otherTeam === 'jv' ? 'JV call-up' : 'From varsity') : `${p.pos}${p.height ? ' · ' + p.height : ''}`}</div>
                 {on && <span className="chip gold" style={{ position: 'absolute', top: 10, right: 10 }}>{starters.indexOf(p.id) + 1}</span>}
               </button>
             );
@@ -72,6 +91,25 @@ function Pregame({ g }: { g: Game }) {
         </div>
         {roster.length < 5 && <div className="muted" style={{ marginTop: 12 }}>Add at least five players on the Roster page first.</div>}
       </Card>
+      {pool.length > 0 && (
+        <>
+          <div style={{ height: 18 }} />
+          <Card title={otherTeam === 'jv' ? 'Call up from JV' : 'Varsity players dressing for JV'} icon={<Users />}>
+            <div className="muted" style={{ fontSize: 13, marginBottom: 12 }}>
+              {otherTeam === 'jv'
+                ? 'Tap a JV player who is dressing for this game. Their stats from this game count toward varsity numbers only; their JV games stay separate.'
+                : 'Tap a varsity player who is playing in this JV game. Their stats from this game count toward JV numbers only.'}
+            </div>
+            <div className="row wrap" style={{ gap: 8 }}>
+              {pool.map((p) => (
+                <button key={p.id} className={`chip btnish ${callUps.includes(p.id) ? 'on' : ''}`} onClick={() => toggleCallUp(p.id)}>
+                  #{p.number} {p.first} {p.last}{callUps.includes(p.id) ? ' ✓' : ''}
+                </button>
+              ))}
+            </div>
+          </Card>
+        </>
+      )}
       {scout && <div style={{ height: 18 }} />}
       {scout && (
         <Card title="Keys to the game" icon={<Binoculars />}>
@@ -97,7 +135,8 @@ type Prompt =
   | null;
 
 function Live({ g }: { g: Game }) {
-  const { players, settings: s } = useData();
+  const { settings: s } = useData();
+  const players = useGameRoster(g);
   const sum = useMemo(() => summarize(g, s), [g, s]);
   const [sel, setSel] = useState<string | null>(null);
   const [prompt, setPrompt] = useState<Prompt>(null);

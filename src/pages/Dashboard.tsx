@@ -1,5 +1,5 @@
 import { ArrowRight, Binoculars, ClipboardList, Clapperboard, Play, Radio, Trophy, TrendingUp, CalendarDays, Flame, MapPin, Clock } from 'lucide-react';
-import { useData } from '../store';
+import { useData, useStatPlayers } from '../store';
 import { useRole } from '../cloud';
 import { season, summarize, fourFactors, perGame, f1, shortName, periodStart } from '../stats';
 import { Card, CountUp, Logo, go, fmtDate, todayISO, gameDateTime, useNow, Bar, catClass } from '../ui';
@@ -10,6 +10,7 @@ export default function Dashboard() {
   const data = useData();
   const { settings: s, players, games, practices, scouts } = data;
   const now = useNow(1000);
+  const statPlayers = useStatPlayers();
   const isParent = useRole() === 'parent';
   const sea = season(games, s);
   const today = todayISO();
@@ -32,7 +33,7 @@ export default function Dashboard() {
   }
 
   const leaders = (key: 'pts' | 'reb' | 'ast' | 'stl') => {
-    const rows = players
+    const rows = statPlayers
       .map((p) => {
         const l = sea.lines[p.id];
         if (!l || !l.gp) return null;

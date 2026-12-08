@@ -117,9 +117,27 @@ export const stampTeam = () => (team === 'jv' ? { team: 'jv' as const } : {});
 let cache: { s: AppData; t: TeamKey; v: AppData } | null = null;
 function view() {
   if (cache && cache.s === state && cache.t === team) return cache.v;
-  const v = { ...state, players: state.players.filter((p) => teamOf(p) === team), games: state.games.filter((g) => teamOf(g) === team) };
+  const mine = <T extends { team?: TeamKey }>(xs: T[]) => xs.filter((x) => teamOf(x) === team);
+  const v = { ...state, players: mine(state.players), games: mine(state.games), practices: mine(state.practices), plays: mine(state.plays), scouts: mine(state.scouts), films: mine(state.films) };
   cache = { s: state, t: team, v };
   return v;
+}
+/** Every player on both teams (for call-ups and box scores that mix rosters). */
+export function useAllPlayers() {
+  return useSyncExternalStore(subscribe, () => state.players);
+}
+let statCache: { s: AppData; t: TeamKey; v: AppData['players'] } | null = null;
+function statPlayers() {
+  if (statCache && statCache.s === state && statCache.t === team) return statCache.v;
+  const v = view();
+  const ids = new Set(v.games.flatMap((g) => g.callUps || []));
+  const extra = state.players.filter((p) => ids.has(p.id) && teamOf(p) !== team);
+  statCache = { s: state, t: team, v: extra.length ? [...v.players, ...extra] : v.players };
+  return statCache.v;
+}
+/** This team's players plus anyone called up for one of its games: use for season stats. */
+export function useStatPlayers() {
+  return useSyncExternalStore(subscribe, statPlayers);
 }
 export function useTeam(): TeamKey {
   return useSyncExternalStore(subscribe, () => team);

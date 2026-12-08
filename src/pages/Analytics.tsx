@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { BarChart3, Crosshair, TrendingUp, PieChart, Timer, Table2 } from 'lucide-react';
-import { useData } from '../store';
+import { useData, useStatPlayers, useTeam, teamOf } from '../store';
 import { season, fourFactors, f1, fmtPct, fmtMin, periodName, type Line } from '../stats';
 import { PageHead, Card, Seg, CountUp, go, Bar } from '../ui';
 import { ShotChart, TrendChart } from '../components/Charts';
@@ -11,9 +11,11 @@ type SortKey = 'pts' | 'reb' | 'ast' | 'stl' | 'blk' | 'to' | 'fg' | 'tp' | 'ft'
 
 export default function Analytics() {
   const data = useData();
-  const { games, settings: s, players } = data;
+  const { games, settings: s } = data;
+  const players = useStatPlayers();
+  const team = useTeam();
   const ins = useMemo(() => teamInsights(data), [data]);
-  const pins = useMemo(() => playerInsights(data), [data]);
+  const pins = useMemo(() => playerInsights({ ...data, players }), [data, players]);
   const sea = season(games, s);
   const [mode, setMode] = useState<'pg' | 'tot'>('pg');
   const [sort, setSort] = useState<SortKey>('pts');
@@ -147,7 +149,7 @@ export default function Analytics() {
           {rows.slice().sort((a, b) => b.l.pts - a.l.pts).map((r) => (
             <div key={r.p.id} style={{ marginBottom: 12, cursor: 'pointer' }} onClick={() => go(`player/${r.p.id}`)}>
               <div className="row between" style={{ marginBottom: 5, fontSize: 13 }}>
-                <span><span className="jersey-sm">{r.p.number}</span>{r.p.first} {r.p.last}</span>
+                <span><span className="jersey-sm">{r.p.number}</span>{r.p.first} {r.p.last}{teamOf(r.p) !== team && <span className="chip" style={{ marginLeft: 6, fontSize: 10 }}>{teamOf(r.p) === 'jv' ? 'JV call-up' : 'Varsity'}</span>}</span>
                 <span><b className="num">{Math.round((r.l.pts / totalPts) * 100)}%</b> <span className="faint num">· {r.l.pts} pts</span></span>
               </div>
               <Bar v={r.l.pts} max={rows.reduce((a, x) => Math.max(a, x.l.pts), 1)} />
@@ -168,7 +170,7 @@ export default function Analytics() {
             <tbody>
               {rows.map(({ p, l }, i) => (
                 <tr key={p.id} style={{ cursor: 'pointer' }} onClick={() => go(`player/${p.id}`)}>
-                  <td><span className="jersey-sm">{p.number}</span>{p.first} {p.last} <span className="faint" style={{ fontSize: 11 }}>{p.pos}</span></td>
+                  <td><span className="jersey-sm">{p.number}</span>{p.first} {p.last} <span className="faint" style={{ fontSize: 11 }}>{teamOf(p) !== team ? (teamOf(p) === 'jv' ? 'JV call-up' : 'Varsity') : p.pos}</span></td>
                   {cols.map(([k]) => <td key={k} className={k === sort && i === 0 ? 'hi' : ''}>{show(l, k)}</td>)}
                 </tr>
               ))}

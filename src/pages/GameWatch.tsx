@@ -5,11 +5,12 @@ import { useData } from '../store';
 import { summarize, liveClock, fmtClock, periodName, foulKey, fmtPct } from '../stats';
 import { Card, go, fmtDate, useNow, Logo, gameDateTime } from '../ui';
 import { useRole } from '../cloud';
-import { describe } from './GameLive';
+import { describe, useGameRoster } from './GameLive';
 import type { Game } from '../types';
 
 export default function GameWatch({ g }: { g: Game }) {
-  const { players, settings: s } = useData();
+  const { settings: s } = useData();
+  const players = useGameRoster(g);
   const isParent = useRole() === 'parent';
   const sum = useMemo(() => summarize(g, s), [g, s]);
   const pmap = useMemo(() => Object.fromEntries(players.map((p) => [p.id, p])), [players]);
