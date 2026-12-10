@@ -773,3 +773,8 @@ table.t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-
 .team-seg button { border: 0; background: transparent; color: var(--text-2); font: 700 12px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s; }
 .team-seg button.on { background: linear-gradient(180deg, #d8c873, #a8963f); color: #111; box-shadow: 0 4px 14px rgba(197, 179, 88, 0.25); }
 .team-note { font-family: var(--display); font-size: 14px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+
+/* Roster import from photo */
+.input.sm, .select.sm { padding: 6px 8px; font-size: 13px; border-radius: 8px; min-width: 0; width: 100%; }
+.roster-import .t td { padding: 5px 4px; vertical-align: top; }
+@media (max-width: 760px) { .roster-import { grid-template-columns: 1fr !important; } .roster-import img { max-height: 220px; object-fit: contain; } }

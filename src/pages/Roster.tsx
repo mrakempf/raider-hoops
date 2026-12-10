@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Plus, UserPlus, Users } from 'lucide-react';
+import { Camera, Plus, UserPlus, Users } from 'lucide-react';
+import { RosterImport } from '../components/RosterImport';
 import { useData, update, uid, stampTeam } from '../store';
 import { season, f1, fmtPct } from '../stats';
 import { PageHead, Modal, Field, go, Empty, toast, Seg } from '../ui';
@@ -10,6 +11,7 @@ const POS: Player['pos'][] = ['PG', 'SG', 'SF', 'PF', 'C', 'G', 'F', 'W'];
 export default function Roster() {
   const { players, games, settings } = useData();
   const [editing, setEditing] = useState<Player | null>(null);
+  const [importing, setImporting] = useState(false);
   const [filter, setFilter] = useState<'active' | 'all'>('active');
   const sea = season(games, settings);
   const list = players.filter((p) => filter === 'all' || p.active).sort((a, b) => Number(a.number) - Number(b.number));
@@ -18,6 +20,7 @@ export default function Roster() {
     <div className="page">
       <PageHead eyebrow={`${settings.season} · ${players.filter((p) => p.active).length} players`} title={<>The <span className="gold-text">Roster</span></>}>
         <Seg value={filter} onChange={setFilter} options={[{ v: 'active', label: 'Active' }, { v: 'all', label: 'All' }]} />
+        <button className="btn edit-only outline" onClick={() => setImporting(true)}><Camera /> Import from photo</button>
         <button className="btn edit-only gold" onClick={() => setEditing(newPlayer())}>
           <UserPlus /> Add player
         </button>
@@ -55,6 +58,20 @@ export default function Roster() {
             );
           })}
         </div>
+      )}
+      {importing && (
+        <RosterImport
+          title="Import players from a photo"
+          showGrade
+          onClose={() => setImporting(false)}
+          takenNumbers={players.filter((p) => p.active).map((p) => p.number)}
+          onImport={(rows) => {
+            update((d) => {
+              rows.forEach((x) => d.players.push({ ...newPlayer(), number: x.number.trim(), first: x.first.trim(), last: x.last.trim(), pos: (POS.includes(x.pos as Player['pos']) ? x.pos : 'G') as Player['pos'], grade: x.grade || '', height: x.height }));
+            });
+            toast(`${rows.length} player${rows.length === 1 ? '' : 's'} added`);
+          }}
+        />
       )}
       {editing && <PlayerModal player={editing} onClose={() => setEditing(null)} />}
     </div>

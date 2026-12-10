@@ -1,10 +1,11 @@
 import { useState, useMemo } from 'react';
-import { Plus, ArrowLeft, Binoculars, Flame, Trash2, Printer, Swords, Shield, KeyRound, Users, PenTool, X, BarChart3, Target, AlertTriangle, ThumbsUp, TrendingDown, Dumbbell } from 'lucide-react';
+import { Plus, ArrowLeft, Binoculars, Flame, Trash2, Printer, Swords, Shield, Camera, KeyRound, Users, PenTool, X, BarChart3, Target, AlertTriangle, ThumbsUp, TrendingDown, Dumbbell } from 'lucide-react';
 import { opponentAnalysis } from '../insights';
 import { InsightColumn, addDrillToNextPractice, buildPracticeFrom } from '../components/Insights';
 import { useData, update, uid, stampTeam } from '../store';
 import { PageHead, Card, go, fmtDate, todayISO, Empty, Modal, Field } from '../ui';
 import { PlayDiagram } from '../components/PlayDiagram';
+import { RosterImport } from '../components/RosterImport';
 import type { Scout, OppStats } from '../types';
 
 export default function Scouting({ id }: { id?: string }) {
@@ -58,12 +59,21 @@ function Report({ s }: { s: Scout }) {
   const { plays, games, settings } = useData();
   const [picking, setPicking] = useState(false);
   const [key, setKey] = useState('');
+  const [importing, setImporting] = useState(false);
   const mut = (fn: (x: Scout) => void) => update((d) => { const x = d.scouts.find((y) => y.id === s.id)!; fn(x); x.updated = todayISO(); });
   const linked = plays.filter((p) => s.playIds.includes(p.id));
   const next = games.filter((g) => g.opponent === s.opponent && g.status === 'scheduled').sort((a, b) => a.date.localeCompare(b.date))[0];
 
   return (
     <div className="page">
+      {importing && (
+        <RosterImport
+          title={`Import ${s.opponent} roster`}
+          onClose={() => setImporting(false)}
+          takenNumbers={s.keyPlayers.map((p) => p.number)}
+          onImport={(rows) => mut((x) => { rows.forEach((r) => x.keyPlayers.push({ id: uid(), number: r.number.trim(), name: [r.first, r.last].filter(Boolean).join(' ').trim(), pos: r.pos, threat: 1, notes: '' })); })}
+        />
+      )}
       <div className="row between no-print" style={{ marginBottom: 10 }}>
         <button className="btn ghost sm" onClick={() => go('scouting')}><ArrowLeft /> All reports</button>
         <div className="row">
@@ -112,7 +122,7 @@ function Report({ s }: { s: Scout }) {
         </div>
       </div>
 
-      <Card title="Personnel" icon={<Users />} action={<button className="btn edit-only sm outline no-print" onClick={() => mut((x) => { x.keyPlayers.push({ id: uid(), number: '', name: '', pos: '', threat: 2, notes: '' }); })}><Plus /> Add player</button>}>
+      <Card title="Personnel" icon={<Users />} action={<div className="row" style={{ gap: 6 }}><button className="btn edit-only sm outline no-print" onClick={() => setImporting(true)}><Camera /> From photo</button><button className="btn edit-only sm outline no-print" onClick={() => mut((x) => { x.keyPlayers.push({ id: uid(), number: '', name: '', pos: '', threat: 2, notes: '' }); })}><Plus /> Add player</button></div>}>
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 14 }}>
           {s.keyPlayers.sort((a, b) => b.threat - a.threat).map((p) => {
             const set = (fn: (x: typeof p) => void) => mut((x) => fn(x.keyPlayers.find((y) => y.id === p.id)!));
