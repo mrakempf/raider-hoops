@@ -229,6 +229,8 @@ function Live({ g }: { g: Game }) {
 
   const doStat = (type: GameEvent['type'], extra: Partial<GameEvent> = {}) => {
     if (!sel) return toast('Pick a player first');
+    // A spot tapped on the court stays attached even if the make/miss comes from the action pad
+    if (type === 'shot' && extra.x === undefined && prompt?.kind === 'shot') extra = { ...extra, x: prompt.x, y: prompt.y };
     add({ type, playerId: sel, ...extra });
     if (type === 'shot' && extra.made) setPrompt({ kind: 'assist', shooter: sel });
     else if ((type === 'shot' && !extra.made) || (type === 'ft' && !extra.made)) setPrompt({ kind: 'rebound' });
