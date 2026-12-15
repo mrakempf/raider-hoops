@@ -786,3 +786,4 @@ table.t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-
 .clock-go { min-width: 150px; }
 .clock-go.running { background: var(--s3, #1a1a1e); color: var(--gold-hi); border: 2px solid var(--gold); }
 .clock-next { min-width: 110px; }
+.dive-card { margin-top: 18px; }

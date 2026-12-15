@@ -1,11 +1,12 @@
 import { useState, useMemo } from 'react';
-import { BarChart3, Crosshair, TrendingUp, PieChart, Timer, Table2 } from 'lucide-react';
+import { ThumbsUp, TrendingDown, Microscope, BarChart3, Crosshair, TrendingUp, PieChart, Timer, Table2 } from 'lucide-react';
 import { useData, useStatPlayers, useTeam, teamOf } from '../store';
 import { season, fourFactors, f1, fmtPct, fmtMin, periodName, type Line } from '../stats';
 import { PageHead, Card, Seg, CountUp, go, Bar } from '../ui';
 import { ShotChart, TrendChart } from '../components/Charts';
 import { TeamInsights } from '../components/Insights';
 import { teamInsights, playerInsights } from '../insights';
+import { deepDive, type DiveItem } from '../deepDive';
 
 type SortKey = 'pts' | 'reb' | 'ast' | 'stl' | 'blk' | 'to' | 'fg' | 'tp' | 'ft' | 'min' | 'pm' | 'gp';
 
@@ -17,6 +18,7 @@ export default function Analytics() {
   const ins = useMemo(() => teamInsights(data), [data]);
   const pins = useMemo(() => playerInsights({ ...data, players }), [data, players]);
   const sea = season(games, s);
+  const dive = useMemo(() => deepDive(sea, players, s.periods), [games, players, s]); // eslint-disable-line
   const [mode, setMode] = useState<'pg' | 'tot'>('pg');
   const [sort, setSort] = useState<SortKey>('pts');
   const [chart, setChart] = useState<'dots' | 'zones'>('zones');
@@ -196,6 +198,36 @@ export default function Analytics() {
         </div>
         {rows.length === 0 && <div className="muted" style={{ padding: 16 }}><BarChart3 size={16} /> Track a game on Game Day to fill this in.</div>}
       </Card>
+      <Card title="Season deep dive" icon={<Microscope />} className="insights-card dive-card">
+        {dive.games < 2 ? (
+          <div className="muted">The deep dive needs at least 2 finished games with tracked stats.</div>
+        ) : (
+          <>
+            <div className="muted" style={{ fontSize: 13, marginBottom: 14 }}>Based on {dive.games} tracked games. Compares your wins with your losses, your shot zones, quarters, home and away, and each player against the team.</div>
+            <div className="insight-grid">
+              <DiveCol title="What's working" cls="good" icon={<ThumbsUp size={16} />} items={dive.good} />
+              <DiveCol title="Room to grow" cls="bad" icon={<TrendingDown size={16} />} items={dive.improve} />
+            </div>
+          </>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+
+function DiveCol({ title, cls, icon, items }: { title: string; cls: string; icon: React.ReactNode; items: DiveItem[] }) {
+  return (
+    <div className={`insight-col ${cls}`}>
+      <div className="insight-col-hd">{icon}<span>{title}</span><span className="count">{items.length}</span></div>
+      {items.length === 0 && <div className="muted" style={{ fontSize: 13 }}>Nothing stands out yet.</div>}
+      {items.map((i, n) => (
+        <div key={n} className={`insight ${cls}`} style={{ animation: `rise .4s ${n * 40}ms both` }}>
+          <div className="insight-hd"><span className="insight-area">{i.area}</span></div>
+          <div className="insight-title">{i.title}</div>
+          <div className="insight-detail">{i.detail}</div>
+        </div>
+      ))}
     </div>
   );
 }
