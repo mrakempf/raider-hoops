@@ -103,18 +103,21 @@ export function TrendChart({ series, labels, height = 220, yMin, yMax, fmt = (v:
   );
 }
 
+/** 14 shot zones. Names with "3" are threes; insights treat everything else except "At the rim" as mid-range or paint. */
 export function zoneOf(x: number, y: number, value?: number) {
   const d = Math.hypot(x - 25, y - 5.25);
-  if (value === 3 || d > 19.75) {
+  if (value === 3 || (value !== 2 && d > 19.75)) {
     if (y < 10) return x < 25 ? 'Left corner 3' : 'Right corner 3';
     if (Math.abs(x - 25) < 8) return 'Top 3';
     return x < 25 ? 'Left wing 3' : 'Right wing 3';
   }
-  if (d < 6) return 'At the rim';
-  if (x >= 19 && x <= 31 && y <= 19) return 'Paint';
-  return 'Mid-range';
+  if (d < 4) return 'At the rim';
+  if (x >= 19 && x <= 31 && y <= 19) return y <= 12 ? (x < 25 ? 'Left block' : 'Right block') : 'Free-throw line';
+  if (y <= 10) return x < 25 ? 'Left baseline' : 'Right baseline';
+  if (Math.abs(x - 25) < 6) return 'Top of key';
+  return x < 25 ? 'Left elbow' : 'Right elbow';
 }
-export const ZONES = ['At the rim', 'Paint', 'Mid-range', 'Left corner 3', 'Right corner 3', 'Left wing 3', 'Right wing 3', 'Top 3'];
+export const ZONES = ['At the rim', 'Left block', 'Right block', 'Free-throw line', 'Left baseline', 'Right baseline', 'Left elbow', 'Right elbow', 'Top of key', 'Left corner 3', 'Right corner 3', 'Left wing 3', 'Right wing 3', 'Top 3'];
 
 /** Shot chart on a half court: gold dots for makes, grey crosses for misses. */
 export function ShotChart({ shots: all, zones = false }: { shots: GameEvent[]; zones?: boolean }) {
@@ -135,7 +138,8 @@ export function ShotChart({ shots: all, zones = false }: { shots: GameEvent[]; z
             if (!st) return null;
             const pct = st.m / st.a;
             return (
-              <g key={z} transform={`translate(${x} ${y})`}>
+              <g key={z} transform={`translate(${x} ${y}) scale(0.72)`}>
+                <title>{`${z}: ${st.m}/${st.a}`}</title>
                 <rect x={-4.2} y={-2.2} width={8.4} height={4.4} rx={1.2} fill="rgba(0,0,0,0.72)" stroke={pct >= 0.45 ? '#c5b358' : 'rgba(255,255,255,0.15)'} strokeWidth={0.12} />
                 <text y={0.2} textAnchor="middle" fontSize={1.9} fontFamily="Anton" fill={pct >= 0.45 ? '#ecdc93' : '#f3f0e4'}>{Math.round(pct * 100)}%</text>
                 <text y={1.6} textAnchor="middle" fontSize={0.95} fill="#aaa594">{st.m}/{st.a}</text>
@@ -158,13 +162,19 @@ export function ShotChart({ shots: all, zones = false }: { shots: GameEvent[]; z
   );
 }
 const ZONE_LABEL_POS: [string, number, number][] = [
-  ['At the rim', 25, 8.5],
-  ['Paint', 25, 15],
-  ['Mid-range', 25, 21.5],
-  ['Left corner 3', 3, 2.8],
-  ['Right corner 3', 47, 2.8],
-  ['Left wing 3', 6.5, 20],
-  ['Right wing 3', 43.5, 20],
+  ['At the rim', 25, 6.2],
+  ['Left block', 21.2, 10.4],
+  ['Right block', 28.8, 10.4],
+  ['Free-throw line', 25, 15.8],
+  ['Left baseline', 12.5, 4.5],
+  ['Right baseline', 37.5, 4.5],
+  ['Left elbow', 12.5, 14.5],
+  ['Right elbow', 37.5, 14.5],
+  ['Top of key', 25, 21.8],
+  ['Left corner 3', 2.8, 4],
+  ['Right corner 3', 47.2, 4],
+  ['Left wing 3', 6.5, 21],
+  ['Right wing 3', 43.5, 21],
   ['Top 3', 25, 29],
 ];
 
