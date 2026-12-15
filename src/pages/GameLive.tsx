@@ -283,7 +283,6 @@ function Live({ g }: { g: Game }) {
             <span className="chip gold">{final ? 'FINAL' : periodName(s, g.period)}</span>
             {!final && (
               <>
-                <button className="btn sm ghost" onClick={toggleClock}>{g.clockRunning ? <Pause /> : <Play />}</button>
                 <button className="btn sm ghost" onClick={() => setClockEdit(true)}><Timer /></button>
               </>
             )}
@@ -523,13 +522,13 @@ function ClockModal({ g, s, onClose, onSave }: { g: Game; s: Settings; onClose: 
         {[
           ['Period', p, setP, 1, s.periods + 4, (v: number) => periodName(s, v)],
           ['Min', m, setM, 0, s.periodMinutes, (v: number) => String(v)],
-          ['Sec', sec, setSec, 0, 59, (v: number) => String(v).padStart(2, '0')],
-        ].map(([l, v, set, lo, hi, f]: any) => (
+          ['Sec', sec, setSec, 0, 59, (v: number) => String(v).padStart(2, '0'), true],
+        ].map(([l, v, set, lo, hi, f, wrap]: any) => (
           <div key={l} style={{ textAlign: 'center' }}>
             <div className="eyebrow">{l}</div>
-            <button className="btn icon ghost" onClick={() => set(Math.min(hi, v + 1))}><Plus /></button>
+            <button className="btn icon ghost" onClick={() => set(wrap && v >= hi ? lo : Math.min(hi, v + 1))}><Plus /></button>
             <div className="display num" style={{ fontSize: 56 }}>{f(v)}</div>
-            <button className="btn icon ghost" onClick={() => set(Math.max(lo, v - 1))}><Minus /></button>
+            <button className="btn icon ghost" onClick={() => set(wrap && v <= lo ? hi : Math.max(lo, v - 1))}><Minus /></button>
           </div>
         ))}
       </div>
