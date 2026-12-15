@@ -778,3 +778,11 @@ table.t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-
 .input.sm, .select.sm { padding: 6px 8px; font-size: 13px; border-radius: 8px; min-width: 0; width: 100%; }
 .roster-import .t td { padding: 5px 4px; vertical-align: top; }
 @media (max-width: 760px) { .roster-import { grid-template-columns: 1fr !important; } .roster-import img { max-height: 220px; object-fit: contain; } }
+
+/* Game Day: big clock controls for the scorekeeper */
+.clock-btns { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+.clock-btns .btn { height: 52px; font-size: 18px; font-family: var(--display); letter-spacing: .06em; text-transform: uppercase; border-radius: 14px; }
+.clock-btns .btn svg { width: 22px; height: 22px; }
+.clock-go { min-width: 150px; }
+.clock-go.running { background: var(--s3, #1a1a1e); color: var(--gold-hi); border: 2px solid var(--gold); }
+.clock-next { min-width: 110px; }

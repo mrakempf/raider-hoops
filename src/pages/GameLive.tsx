@@ -285,10 +285,19 @@ function Live({ g }: { g: Game }) {
               <>
                 <button className="btn sm ghost" onClick={toggleClock}>{g.clockRunning ? <Pause /> : <Play />}</button>
                 <button className="btn sm ghost" onClick={() => setClockEdit(true)}><Timer /></button>
-                {g.clock === 0 && !g.clockRunning && <button className="btn sm outline" onClick={nextPeriod}>Next <ChevronRight /></button>}
               </>
             )}
           </div>
+          {!final && (
+            <div className="clock-btns">
+              <button className={`btn clock-go ${g.clockRunning ? 'running' : 'gold'}`} onClick={toggleClock}>
+                {g.clockRunning ? <><Pause /> Stop</> : <><Play /> Start</>}
+              </button>
+              <button className="btn outline clock-next" onClick={() => { if (g.clock === 0 || confirm(`End ${periodName(s, g.period)} now and go to ${periodName(s, g.period + 1)}?`)) nextPeriod(); }}>
+                {periodName(s, g.period + 1)} <ChevronRight />
+              </button>
+            </div>
+          )}
         </div>
         <div className="sb-team right">
           <div className={`sb-score num ${pop === 'them' ? 'score-pop' : ''}`} style={{ marginRight: 'auto' }}>{sum.them}</div>
